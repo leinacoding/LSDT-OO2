@@ -1,0 +1,25 @@
+{% load static %}
+{% with site_banner=banner_section|default:portal_banner_section %}
+{% with site_header=header_section|default:portal_header_section %}
+<section class="portal-banner"><img class="banner-image" src="{% if site_banner.image %}{{ site_banner.image.url }}{% else %}/media/admin-media/leina_system.jpeg{% endif %}" alt="{{ site_banner.title|default:'LSDT technology workspace' }}"><div class="banner-overlay"></div><div class="container-fluid px-4"><div class="portal-banner-copy"><span class="banner-kicker">{{ site_header.title|default:'LEINA SOFTWARE DEVELOPMENT TECHNOLOGY' }}</span><h1>{% if site_banner.title %}{{ site_banner.title }}{% else %}Technology. <em>Devices. Support.</em>{% endif %}</h1><p>{{ site_banner.description|default:'Shop available laptops and devices, find repair services, and request digital products or technical support from LSDT.'|linebreaksbr }}</p><nav class="banner-capabilities" aria-label="Choose an LSDT service area">
+  <button class="banner-capability-button" type="button" data-lsdt-view="laptop-sales" aria-controls="lsdt-business-areas" aria-pressed="false">
+    <img class="banner-capability-photo banner-capability-photo-laptops" src="{% static 'images/service-areas/laptops.jpg' %}" alt="" loading="eager" decoding="async">
+    <span class="banner-capability-overlay" aria-hidden="true"></span>
+    <span class="banner-capability-copy"><strong>Laptops &amp; devices</strong><small>Browse available devices</small></span>
+    <span class="banner-capability-arrow" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
+  </button>
+  <button class="banner-capability-button" type="button" data-lsdt-view="repairs" aria-controls="lsdt-business-areas" aria-pressed="false">
+    <img class="banner-capability-photo banner-capability-photo-repairs" src="{% static 'images/service-areas/repairs.jpg' %}" alt="" loading="eager" decoding="async">
+    <span class="banner-capability-overlay" aria-hidden="true"></span>
+    <span class="banner-capability-copy"><strong>Repairs</strong><small>Find device repair help</small></span>
+    <span class="banner-capability-arrow" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
+  </button>
+  <button class="banner-capability-button" type="button" data-lsdt-view="products-and-support" aria-controls="lsdt-business-areas" aria-pressed="false">
+    <img class="banner-capability-photo banner-capability-photo-support" src="{% static 'images/service-areas/support.jpg' %}" alt="" loading="eager" decoding="async">
+    <span class="banner-capability-overlay" aria-hidden="true"></span>
+    <span class="banner-capability-copy"><strong>Products &amp; support</strong><small>Explore digital services</small></span>
+    <span class="banner-capability-arrow" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
+  </button>
+</nav></div></div></section>
+{% endwith %}
+{% endwith %}

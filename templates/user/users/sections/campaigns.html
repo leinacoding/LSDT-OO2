@@ -1,0 +1,97 @@
+<article class="user-panel user-panel-wide user-feature-panel" id="campaigns" data-dashboard-group="campaigns">
+  <header class="user-panel-heading">
+    <div><span>Public link tracking and human review</span><h2><i class="bi bi-megaphone user-panel-icon" aria-hidden="true"></i>Advertisement campaigns</h2></div>
+    <a class="user-secondary" href="#user-commissions"><i class="bi bi-wallet2" aria-hidden="true"></i> Commission wallet</a>
+  </header>
+  <p>Request a campaign, share its unique LSDT link, and submit public-post evidence for administrator verification. Private messages are not treated as verifiable public posts.</p>
+</article>
+
+<article class="user-panel user-feature-panel" data-dashboard-group="campaigns">
+  <header class="user-panel-heading">
+    <div><span>New promotion</span><h2><i class="bi bi-plus-circle user-panel-icon" aria-hidden="true"></i>Request a campaign</h2></div>
+  </header>
+  <p>Campaigns start in review. An administrator must approve a campaign before its tracking link becomes active.</p>
+  <form method="post" action="{% url 'campaign_dashboard' %}" class="campaign-form user-feature-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create_campaign">
+    <label for="campaign-name">Campaign name</label>
+    <input id="campaign-name" name="name" maxlength="160" required>
+    <label for="campaign-description">Promotion details</label>
+    <textarea id="campaign-description" name="description" rows="3" maxlength="2000"></textarea>
+    <fieldset>
+      <legend>Platforms</legend>
+      <div class="campaign-platforms">
+        {% for value, label in campaign_platform_choices %}
+        <label><input type="checkbox" name="platforms" value="{{ value }}"> {{ label }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <button class="user-primary" type="submit"><i class="bi bi-send" aria-hidden="true"></i> Submit campaign for review</button>
+  </form>
+</article>
+
+<article class="user-panel user-feature-panel" data-dashboard-group="campaigns">
+  <header class="user-panel-heading">
+    <div><span>Your tracking and evidence</span><h2><i class="bi bi-graph-up-arrow user-panel-icon" aria-hidden="true"></i>My campaigns</h2></div>
+  </header>
+  <div class="campaign-list">
+    {% for campaign in campaigns %}
+    <article class="campaign-card">
+      <header>
+        <div><h3>{{ campaign.name }}</h3><p>{{ campaign.description|default:'No campaign description.' }}</p></div>
+        <span class="campaign-status campaign-status-{{ campaign.status }}">{{ campaign.get_status_display }}</span>
+      </header>
+      <div class="campaign-metrics">
+        <span><small>Unique visits</small><strong>{{ campaign.visit_count }}</strong></span>
+        <span><small>Registrations</small><strong>{{ campaign.registration_count }}</strong></span>
+        <span><small>Commission rate</small><strong>{{ campaign.commission_rate }}%</strong></span>
+      </div>
+      {% if campaign.status == 'active' %}
+      <label for="campaign-link-{{ campaign.pk }}">Tracking URL</label>
+      <input id="campaign-link-{{ campaign.pk }}" class="campaign-tracking-url" type="url" value="{{ campaign.tracking_url }}" readonly>
+      <p class="campaign-note">Public-link visits and registrations are tracked. Social posts are not automatically verified.</p>
+      {% if campaign.public_proof_platforms %}
+      <form method="post" action="{% url 'campaign_dashboard' %}" class="campaign-form campaign-proof-form user-feature-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="submit_campaign_proof">
+        <input type="hidden" name="campaign_id" value="{{ campaign.pk }}">
+        <label for="proof-platform-{{ campaign.pk }}">Public-post platform</label>
+        <select id="proof-platform-{{ campaign.pk }}" name="platform" required>
+          {% for value, label in campaign.public_proof_platforms %}
+          <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+        <label for="proof-url-{{ campaign.pk }}">Public HTTPS post URL</label>
+        <input id="proof-url-{{ campaign.pk }}" name="post_url" type="url" maxlength="500" placeholder="https://" required>
+        <label for="proof-notes-{{ campaign.pk }}">Supporting evidence notes</label>
+        <textarea id="proof-notes-{{ campaign.pk }}" name="evidence_notes" rows="2" maxlength="2000"></textarea>
+        <button class="user-secondary" type="submit">Submit post for verification</button>
+      </form>
+      {% endif %}
+      {% else %}
+      <p class="campaign-note">The tracking link is available after administrator approval.</p>
+      {% endif %}
+      <div class="campaign-proof-history">
+        <h4>Social post verification</h4>
+        {% for proof in campaign.proof_submissions.all %}
+        <p><strong>{{ proof.get_platform_display }} · {{ proof.get_status_display }}</strong> — <a href="{{ proof.post_url }}" target="_blank" rel="noopener noreferrer">Open submitted post</a>{% if proof.review_note %}<br><small>Administrator: {{ proof.review_note }}</small>{% endif %}</p>
+        {% empty %}<p>No public-post evidence submitted.</p>{% endfor %}
+      </div>
+    </article>
+    {% empty %}<div class="user-empty">You have not submitted an advertisement campaign.</div>{% endfor %}
+  </div>
+</article>
+
+<article class="user-panel user-feature-panel" data-dashboard-group="campaigns">
+  <header class="user-panel-heading">
+    <div><span>Verified payments only</span><h2><i class="bi bi-cash-coin user-panel-icon" aria-hidden="true"></i>Campaign commissions</h2></div>
+  </header>
+  <div class="campaign-list">
+    {% for commission in campaign_commissions %}
+    <article class="campaign-card campaign-commission">
+      <strong>{{ commission.campaign.name }} · KES {{ commission.amount|floatformat:2 }}</strong>
+      <span>{{ commission.get_status_display }} · {{ commission.rate_percent }}% · Payment {{ commission.payment.reference }}</span>
+    </article>
+    {% empty %}<div class="user-empty">Campaign commissions appear after an attributed customer completes a verified payment.</div>{% endfor %}
+  </div>
+</article>

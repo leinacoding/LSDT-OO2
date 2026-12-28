@@ -1,0 +1,26 @@
+<header class="dashboard-topbar lsdt-user-topbar">
+  <a class="dashboard-topbar-menu" href="#user-dashboard-nav" aria-label="Go to dashboard navigation">
+    <i class="bi bi-list" aria-hidden="true"></i>
+  </a>
+  {% if profile.role == 'employment' and dashboard_active_section == 'work-profile' %}
+  <button class="dashboard-search work-dashboard-search-trigger" type="button" data-work-services-open aria-haspopup="dialog" aria-controls="work-services-dialog">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <span>Browse services in your dashboard...</span>
+  </button>
+  {% else %}
+  <form class="dashboard-search" method="get" action="{% url 'home' %}">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <label class="visually-hidden" for="dashboard-service-search">Search services</label>
+    <input id="dashboard-service-search" name="q" type="search" placeholder="Search services...">
+  </form>
+  {% endif %}
+  <a class="dashboard-topbar-notifications" href="{% url 'user_dashboard' %}#user-notifications" aria-label="Notifications">
+    <i class="bi bi-bell" aria-hidden="true"></i>
+    {% if overview_notification_count %}<span>{{ overview_notification_count }}</span>{% endif %}
+  </a>
+  <a class="dashboard-topbar-profile" href="{% url 'user_dashboard' %}#user-overview">
+    <span class="dashboard-avatar" aria-hidden="true">{{ user.first_name|default:user.username|first|upper }}</span>
+    <span><strong>{{ user.get_full_name|default:user.username }}</strong><small>{{ role_details.label|default:'Portal user' }}</small></span>
+    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+  </a>
+</header>

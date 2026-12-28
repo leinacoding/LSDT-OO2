@@ -1,0 +1,206 @@
+.lsdt-dashboard-welcome,
+.lsdt-admin-welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 168px;
+  margin: 0 0 20px;
+  padding: 24px 28px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 18px;
+  background: linear-gradient(110deg, #0756d8 0%, #063b9d 55%, #071f69 100%);
+  box-shadow: 0 10px 28px rgba(8, 55, 140, .18);
+  color: #fff;
+}
+
+body.app-shell:not(.admin-shell) .dashboard-layout .dashboard-main > .dashboard-welcome-banner.lsdt-dashboard-welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 168px;
+  margin: 0 12px 20px;
+  padding: 24px 28px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(110deg, #0756d8 0%, #063b9d 55%, #071f69 100%);
+  box-shadow: 0 10px 28px rgba(8, 55, 140, .18);
+  color: #fff;
+}
+
+.lsdt-dashboard-welcome::before,
+.lsdt-admin-welcome::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(circle at 76% 50%, #3bd8ff 0, transparent 28%), linear-gradient(120deg, transparent 45%, rgba(255, 255, 255, .12));
+  content: "";
+  opacity: .28;
+}
+
+.lsdt-welcome-copy,
+.lsdt-admin-welcome-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 650px;
+}
+
+.lsdt-welcome-kicker,
+.lsdt-admin-welcome-copy > span {
+  display: block;
+  margin-bottom: 8px;
+  color: #c8e7ff;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.lsdt-welcome-copy h1,
+.lsdt-admin-welcome-copy h2 {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: clamp(1.45rem, 2.5vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+
+.lsdt-welcome-copy p,
+.lsdt-admin-welcome-copy p {
+  max-width: 560px;
+  margin: 0;
+  color: #e5f1ff;
+  font-size: .96rem;
+}
+
+.lsdt-welcome-art {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 29%;
+  min-width: 150px;
+}
+
+.lsdt-welcome-art img,
+.lsdt-admin-welcome > img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 150px;
+  border: 3px solid rgba(255, 255, 255, .55);
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .25);
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+.lsdt-welcome-glow {
+  position: absolute;
+  inset: 12% 0;
+  border-radius: 50%;
+  background: #27c9ff;
+  filter: blur(35px);
+  opacity: .35;
+}
+
+.lsdt-admin-welcome {
+  min-height: 160px;
+  margin: 14px 0 20px;
+}
+
+.lsdt-admin-welcome-copy {
+  max-width: 70%;
+}
+
+.lsdt-admin-welcome-copy a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 15px;
+  padding: 9px 15px;
+  border: 1px solid rgba(255, 255, 255, .4);
+  border-radius: 9px;
+  background: #fff;
+  color: #0744a5;
+  font-size: .86rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.lsdt-admin-welcome > img {
+  width: 190px;
+  height: 130px;
+}
+
+.dashboard-quick-action:focus-visible,
+.lsdt-user-stat:focus-visible,
+.lsdt-admin-welcome-copy a:focus-visible {
+  outline: 3px solid #75b3ff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .lsdt-dashboard-welcome,
+  .lsdt-admin-welcome {
+    min-height: 145px;
+    padding: 20px;
+  }
+
+  .lsdt-welcome-art {
+    width: 25%;
+    min-width: 120px;
+  }
+
+  .lsdt-welcome-art img {
+    height: 125px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lsdt-dashboard-welcome,
+  .lsdt-admin-welcome {
+    align-items: flex-start;
+    min-height: 0;
+    gap: 10px;
+    padding: 19px;
+  }
+
+  .lsdt-welcome-art {
+    width: 34%;
+    min-width: 92px;
+  }
+
+  .lsdt-welcome-art img {
+    height: 110px;
+  }
+
+  .lsdt-welcome-copy h1,
+  .lsdt-admin-welcome-copy h2 {
+    font-size: 1.35rem;
+  }
+
+  .lsdt-welcome-copy p,
+  .lsdt-admin-welcome-copy p {
+    font-size: .82rem;
+  }
+
+  .lsdt-admin-welcome > img {
+    width: 34%;
+    height: 105px;
+  }
+
+  .lsdt-admin-welcome-copy {
+    max-width: 65%;
+  }
+}
+
+@media (max-width: 420px) {
+  .lsdt-welcome-copy h1 {
+    font-size: 1.25rem;
+  }
+}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Registration received | LSDT{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=20261228-registration-otp">
+{% endblock %}
+{% block content %}
+<main class="auth-shell registration-result-shell" aria-labelledby="registration-result-title">
+  <section class="registration-result-card">
+    <div class="registration-result-heading">
+      <span class="registration-result-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span>
+      <span class="registration-result-eyebrow"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Registration received</span>
+    </div>
+    <h1 id="registration-result-title">Waiting for approval.</h1>
+    <p class="registration-result-lead">Your account has been created, but an administrator must approve it before you can sign in. After approval, sign in to finish submitting your request.</p>
+
+    <div class="registration-result-account">
+      <div>
+        <span class="registration-result-label">Account</span>
+        <code data-registration-account>{{ username }}</code>
+      </div>
+      <button class="registration-result-copy" type="button" data-registration-copy>
+        <i class="bi bi-copy" aria-hidden="true"></i> Copy account
+      </button>
+    </div>
+    <span class="registration-result-copy-status" role="status" aria-live="polite" data-registration-copy-status></span>
+
+    <ol class="registration-result-steps" aria-label="What happens next">
+      <li><span>1</span><div><strong>Account created</strong><small>Your registration is saved.</small></div></li>
+      <li><span>2</span><div><strong>Administrator review</strong><small>Approval is managed privately by the administrator.</small></div></li>
+      <li><span>3</span><div><strong>Sign in after approval</strong><small>Use your account name above to continue.</small></div></li>
+    </ol>
+
+    <div class="registration-result-actions">
+      <a class="registration-result-primary" href="{% url 'login' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}">
+        Sign in after approval <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+      <a class="registration-result-home" href="{% url 'home' %}">Return to home</a>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% static 'js/auth.js' %}?v=20261228-registration-received" defer></script>
+{% endblock %}

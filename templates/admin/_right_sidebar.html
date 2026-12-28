@@ -1,0 +1,47 @@
+<aside class="admin-right-sidebar admin-module-right" aria-label="Administration status and actions">
+    {% if admin_overview_sidebar %}
+    <section class="admin-right-panel admin-right-today">
+        <span class="admin-right-kicker">Today</span>
+        <h2>Daily activity</h2>
+        <div><span><i class="fas fa-user-plus" aria-hidden="true"></i> New accounts</span><strong>{{ today_users }}</strong></div>
+        <div><span><i class="fas fa-folder-plus" aria-hidden="true"></i> Project requests</span><strong>{{ today_proposals }}</strong></div>
+        <div><span><i class="fas fa-credit-card" aria-hidden="true"></i> Payments submitted</span><strong>{{ today_payments }}</strong></div>
+    </section>
+    <section class="admin-right-panel admin-right-approvals">
+        <span class="admin-right-kicker">Action required</span>
+        <h2>Review queue</h2>
+        <div><span>Pending payments</span><strong>{{ approval_counts.payments }}</strong></div>
+        <div><span>Jobs to review</span><strong>{{ approval_counts.jobs }}</strong></div>
+        <div><span>View requests</span><strong>{{ approval_counts.view_requests }}</strong></div>
+    </section>
+    <section class="admin-right-panel admin-right-system">
+        <span class="admin-right-kicker">System</span>
+        <h2>Platform status</h2>
+        <div><span><i class="fas fa-headset" aria-hidden="true"></i> Open support</span><strong>{{ open_tickets }}</strong></div>
+        <div><span><i class="fas fa-plug" aria-hidden="true"></i> Enabled integrations</span><strong>{{ enabled_integrations }}</strong></div>
+        {% if latest_backup %}
+        <p>Latest backup record: {{ latest_backup.created_at|date:'d M Y' }}</p>
+        {% else %}
+        <p>No backup record yet.</p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="admin-right-panel">
+        <span class="admin-right-kicker">Quick actions</span>
+        <h2>Create or update</h2>
+        <div class="admin-right-shortcuts">
+            <a class="admin-right-link" href="{% url 'admin_module_add' 'users' %}"><i class="fas fa-user-plus" aria-hidden="true"></i><span>Create user</span></a>
+            <a class="admin-right-link" href="{% url 'admin_module_add' 'jobs' %}"><i class="fas fa-plus" aria-hidden="true"></i><span>Post a job</span></a>
+            <a class="admin-right-link" href="{% url 'admin_module_add' 'services' %}"><i class="fas fa-layer-group" aria-hidden="true"></i><span>Add a service</span></a>
+            <a class="admin-right-link" href="{% url 'admin_module_add' 'events' %}"><i class="fas fa-calendar-plus" aria-hidden="true"></i><span>Add an event</span></a>
+        </div>
+    </section>
+    {% if not admin_overview_sidebar %}
+    <section class="admin-right-panel admin-right-note">
+        <span class="admin-right-kicker">Using the admin center</span>
+        <h2>Keep your place</h2>
+        <p>Use the left sidebar as the main navigation. These actions stay available while you work in any section.</p>
+    </section>
+    {% endif %}
+</aside>

@@ -1,0 +1,37 @@
+.header-layout {
+  grid-template-columns: 132px minmax(0, 1fr) auto !important;
+  min-height: 96px !important;
+}
+
+.header-layout .brand {
+  width: 120px !important;
+  height: 68px !important;
+}
+
+.header-layout .brand-image {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (min-width: 701px) and (max-width: 1050px) {
+  .header-layout {
+    grid-template-columns: 112px minmax(0, 1fr) auto !important;
+    min-height: 86px !important;
+  }
+
+  .header-layout .brand {
+    width: 104px !important;
+    height: 60px !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .header-layout .brand {
+    width: 88px !important;
+    height: 50px !important;
+  }
+}

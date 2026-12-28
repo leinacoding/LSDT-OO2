@@ -1,0 +1,173 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/boundaries.css' %}?v=20261226-admin-right-sidebar">
+<link rel="stylesheet" href="{% static 'css/admin-dashboard.css' %}?v=20261226-shared-admin-right-rail">
+{% endblock %}
+{% block title %}Administration dashboard | LSDT{% endblock %}
+{% block content %}
+<div class="admin-dashboard-shell">
+    {% include 'admin/_sidebar.html' with active_module='' %}
+    <button class="admin-sidebar-backdrop" type="button" data-admin-nav-close aria-label="Close navigation" hidden></button>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <div class="page-title">
+                <button class="admin-mobile-toggle" type="button" data-admin-nav-toggle aria-expanded="false" aria-controls="admin-sidebar-nav"><i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span></button>
+                <span class="admin-overline">ADMIN · Dashboard</span>
+                <h1>Administration dashboard · {{ user.first_name|default:user.username }}</h1>
+                
+            </div>
+            <div class="top-actions">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="search" placeholder="Find a module" aria-label="Search admin modules" data-module-search>
+                </div>
+                <button class="btn-icon" type="button" data-command-open aria-label="Open command menu" title="Command menu (Ctrl+K)"><i class="fas fa-terminal"></i></button>
+                <a class="btn-icon" href="{% url 'admin_module' 'notifications' %}" aria-label="Notifications"><i class="fas fa-bell"></i></a>
+                <a class="btn-icon" href="{% url 'admin_module' 'settings' %}" aria-label="Settings"><i class="fas fa-cog"></i></a>
+            </div>
+        </header>
+        <p class="admin-search-status" data-module-search-status aria-live="polite" hidden></p>
+        <dialog class="admin-command-dialog" data-command-dialog aria-label="Admin command menu">
+            <div class="admin-command-header">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" placeholder="Jump to a workspace..." aria-label="Search workspaces" data-command-input>
+                <span>ESC</span>
+            </div>
+            <div class="admin-command-results">
+                {% for section in admin_nav_sections %}
+                    {% for module_key, module_title in section.modules %}
+                    <a href="{% url 'admin_module' module_key %}" data-command-item data-command-item-name="{{ section.title|lower }} {{ module_title|lower }}">
+                        <span>{{ module_title }}</span>
+                        <small>{{ section.title }}</small>
+                    </a>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        </dialog>
+        
+        <section class="lsdt-admin-welcome" aria-label="Administrator welcome">
+            <div class="lsdt-admin-welcome-copy">
+                <span>LSDT · ADMIN CONTROL CENTRE</span>
+                <h2>Welcome back, {{ user.first_name|default:user.username }}!</h2>
+                <p>Oversee users, services, jobs, payments and platform activity from one place.</p>
+                <a href="{% url 'admin_module' 'users' %}"><i class="fas fa-users" aria-hidden="true"></i> Manage users</a>
+            </div>
+            <img src="{% get_media_prefix %}admin-media/leina_system.jpeg" alt="LSDT technology workspace" loading="lazy">
+        </section>
+
+        <section class="stats-grid" aria-label="Administration statistics">
+            <a class="stat-card" href="{% url 'admin_module' 'users' %}">
+                <div class="stat-info"><h3>Active users</h3><div class="stat-number">{{ active_users }}</div></div>
+                <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+            </a>
+            <a class="stat-card" href="{% url 'admin_module' 'users' %}">
+                <div class="stat-info"><h3>Joined today</h3><div class="stat-number">{{ today_users }}</div></div>
+                <div class="stat-icon"><i class="fas fa-user-plus"></i></div>
+            </a>
+            <a class="stat-card" href="{% url 'admin_module' 'jobs' %}">
+                <div class="stat-info"><h3>Jobs posted</h3><div class="stat-number">{{ job_count }}</div></div>
+                <div class="stat-icon"><i class="fas fa-briefcase"></i></div>
+            </a>
+            <a class="stat-card" href="{% url 'admin_module' 'payments' %}">
+                <div class="stat-info"><h3>Verified revenue</h3><div class="stat-number">KES {{ revenue }}</div></div>
+                <div class="stat-icon"><i class="fas fa-coins"></i></div>
+            </a>
+            <a class="stat-card" href="{% url 'admin_module' 'support' %}">
+                <div class="stat-info"><h3>Open support</h3><div class="stat-number">{{ open_tickets }}</div></div>
+                <div class="stat-icon"><i class="fas fa-headset"></i></div>
+            </a>
+        </section>
+
+        
+        <section class="admin-approval-strip" aria-label="Review queue">
+            <div class="approval-heading"><span>Action required</span><strong>Review queue</strong></div>
+            <div class="approval-links">
+                <a href="{% url 'admin_module' 'payments' %}?status=pending"><span>Pending payments</span><strong>{{ approval_counts.payments }}</strong></a>
+                <a href="{% url 'admin_module' 'jobs' %}?status=pending"><span>Jobs to review</span><strong>{{ approval_counts.jobs }}</strong></a>
+                <a href="{% url 'admin_module' 'employers' %}"><span>Employers to review</span><strong>{{ approval_counts.employers }}</strong></a>
+                <a href="{% url 'admin_module' 'media' %}?status=pending"><span>Media to review</span><strong>{{ approval_counts.media }}</strong></a>
+                <a href="{% url 'admin_module' 'events' %}?status=pending"><span>Events to review</span><strong>{{ approval_counts.events }}</strong></a>
+                <a href="{% url 'admin_module' 'reports' %}?status=new"><span>New reports</span><strong>{{ approval_counts.reports }}</strong></a>
+                <a href="{% url 'admin_module' 'view-requests' %}?status=pending"><span>View access requests</span><strong>{{ approval_counts.view_requests }}</strong></a>
+            </div>
+        </section>
+
+        <section class="admin-operations-snapshot" aria-labelledby="admin-operations-title">
+            <div class="section-label">
+                <div><h2 id="admin-operations-title">Operations snapshot</h2></div>
+            </div>
+            
+            <div class="admin-operations-grid">
+                {% for metric in operations_metrics %}
+                <a class="admin-operation-card" href="{% url 'admin_module' metric.module %}">
+                    <span>{{ metric.title }}</span>
+                    <strong>{{ metric.value }}</strong>
+                    <small>Open workspace <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></small>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+
+        <details class="admin-recorded-activity">
+            <summary><strong>Show recent recorded actions</strong></summary>
+            <div class="section-label">
+                <div><h2 id="admin-activity-title">Recent recorded actions</h2></div>
+                <a href="{% url 'admin_module' 'security' %}">Open audit center</a>
+            </div>
+            
+            <div class="admin-recorded-activity-list">
+                {% for activity in activity_logs %}
+                <article class="admin-recorded-activity-row">
+                    <div><strong>{{ activity.action }}</strong><small>{{ activity.actor.username|default:'System' }} · {{ activity.object_type }}{% if activity.object_id %} #{{ activity.object_id }}{% endif %} · {{ activity.result|title }}</small></div>
+                    <time datetime="{{ activity.created_at|date:'c' }}">{{ activity.created_at|date:'d M Y, H:i' }}</time>
+                </article>
+                {% empty %}
+                <p class="admin-recorded-activity-empty">No recorded actions yet.</p>
+                {% endfor %}
+            </div>
+        </details>
+
+        <section class="admin-all-modules" aria-label="Admin workspaces">
+            <div class="section-label">
+                <div><h2>All admin modules</h2></div>
+            </div>
+            
+            {% for section in app_part_sections %}
+            <section class="admin-module-section">
+                <div class="section-label">
+                    <div><h3>{{ section.title }}</h3><p>{{ section.description }}</p></div>
+                </div>
+                <div class="modules-grid">
+                    {% for module in section.modules %}
+                    <a href="{% if module.slug == 'storefront-add' %}{% url 'admin_storefront_add' %}{% else %}{% url 'admin_module' module.slug %}{% if module.query %}?{{ module.query }}{% endif %}{% endif %}" class="module-card" data-admin-module-card>
+                        <div class="module-icon">
+                            {% if module.slug == 'storefront-add' %}<i class="fas fa-store" aria-hidden="true"></i>
+                            {% elif module.slug == 'users' or module.slug == 'employers' or module.slug == 'applications' or module.slug == 'roles' %}<i class="fas fa-users" aria-hidden="true"></i>
+                            {% elif module.slug == 'jobs' or module.slug == 'projects' or module.slug == 'proposals' or module.slug == 'services' or module.slug == 'categories' %}<i class="fas fa-briefcase" aria-hidden="true"></i>
+                            {% elif module.slug == 'payments' or module.slug == 'access-codes' or module.slug == 'download-requests' %}<i class="fas fa-coins" aria-hidden="true"></i>
+                            {% elif module.slug == 'support' or module.slug == 'document-comments' or module.slug == 'reports' or module.slug == 'visitor-messages' %}<i class="fas fa-headset" aria-hidden="true"></i>
+                            {% elif module.slug == 'media' or module.slug == 'events' or module.slug == 'content' %}<i class="fas fa-photo-film" aria-hidden="true"></i>
+                            {% elif module.slug == 'layout' or module.slug == 'branding' or module.slug == 'social' or module.slug == 'styles' or module.slug == 'navigation-links' %}<i class="fas fa-palette" aria-hidden="true"></i>
+                            {% elif module.slug == 'documents' %}<i class="fas fa-folder-open" aria-hidden="true"></i>
+                            {% elif module.slug == 'view-requests' %}<i class="fas fa-eye" aria-hidden="true"></i>
+                            {% elif module.slug == 'analytics' %}<i class="fas fa-chart-line" aria-hidden="true"></i>
+                            {% elif module.slug == 'security' %}<i class="fas fa-shield-halved" aria-hidden="true"></i>
+                            {% elif module.slug == 'settings' or module.slug == 'backups' or module.slug == 'api' or module.slug == 'notifications' %}<i class="fas fa-gears" aria-hidden="true"></i>
+                            {% else %}<i class="fas fa-grid-2" aria-hidden="true"></i>{% endif %}
+                        </div>
+                        <h4>{{ module.title }}</h4>
+                        <p>{{ module.description }}</p>
+                        <span class="module-tag">{{ module.action_label }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+        </section>
+    </main>
+
+    {% include 'admin/_right_sidebar.html' %}
+</div>
+{% endblock %}

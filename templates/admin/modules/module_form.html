@@ -1,0 +1,74 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/admin-form.css' %}?v=20261226-storefront-catalogues">{% endblock %}
+{% block title %}{{ title }} | LSDT Admin{% endblock %}
+{% block content %}
+<main class="custom-admin-page">
+    {% include 'admin/_sidebar.html' with active_module=module_name %}
+    <button class="admin-sidebar-backdrop" type="button" data-admin-nav-close aria-label="Close navigation" hidden></button>
+    <section class="custom-admin-content">
+        <header class="custom-admin-header">
+            <div>
+                <button class="admin-mobile-toggle" type="button" data-admin-nav-toggle aria-expanded="false" aria-controls="admin-sidebar-nav"><i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span></button>
+                <span class="super-admin-kicker">Super Admin / full control</span>
+                <h1>{% if record %}Edit{% else %}Add{% endif %} {{ title }}</h1>
+                <p>Manage this public or internal record from the single administration workspace.</p>
+            </div>
+            <span class="custom-admin-badge">{{ module_name|title }}</span>
+        </header>
+        {% if module_name == 'media' %}
+        <div class="admin-media-help">
+            <strong>Use a file, a link, or both.</strong>
+            <span>Upload a video file for the built-in player, or paste a livestream/embed URL. Leave either field blank when the other is used.</span>
+        </div>
+        {% endif %}
+        {% if module_name == 'branding' %}
+        <div class="admin-media-help">
+            <strong>Update your public brand without editing templates.</strong>
+            <span>Upload an image and change the title or description. Saving here switches this section to the managed layout.</span>
+        </div>
+        {% endif %}
+        {% if module_name == 'dashboard-ads' %}
+        <div class="admin-media-help">
+            <strong>Publish an update for Employment dashboard users.</strong>
+            <span>Set an optional schedule and publish. Each Employment user sees it until they dismiss it. Ads are currently limited to the Employment dashboard.</span>
+        </div>
+        {% endif %}
+        {% if module_name == 'devices' or module_name == 'repairs' or module_name == 'digital-listings' %}
+        <div class="admin-media-help">
+            <strong>This catalogue is managed independently.</strong>
+            <span>Upload an image or enter an image URL, then choose a standard image or 3D card effect. Uploaded image URLs are generated automatically. Published items appear in this section's public catalogue, 18 items per page.</span>
+        </div>
+        <section class="storefront-image-preview" data-storefront-image-preview
+            {% if record.image %}data-initial-image-url="{{ record.image.url }}" data-initial-image-source="upload"
+            {% elif record.image_url %}data-initial-image-url="{{ record.image_url }}" data-initial-image-source="url"{% endif %}>
+            <strong>Listing image preview</strong>
+            <img data-storefront-preview-image alt="Preview of the listing image" hidden>
+            <p data-storefront-preview-status role="status">Choose an uploaded image or enter an image URL to preview it.</p>
+        </section>
+        {% endif %}
+        <details class="dashboard-help">
+            <summary>Before you save</summary>
+            <p>
+                {% if module_name == 'documents' %}Choose the correct owner, upload the private document, set its progress status to Completed only when the deliverable is finished, and review the access settings before saving.
+                {% elif module_name == 'projects' %}Attach the actual project deliverable, then check Download ready only after the deliverable is complete. Users cannot see or download this project until you enable it. Do not upload a placeholder.
+                {% elif module_name == 'dashboard-ads' %}Use concise, user-facing text. A button is optional; when you add a button URL, also provide its label. Draft ads stay hidden until published and within their schedule.
+                {% else %}Complete the required fields, review the values, and select Save record. Use Cancel to return without saving.
+                {% endif %}
+            </p>
+        </details>
+        <form method="post" enctype="multipart/form-data" class="custom-admin-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div>
+                <button class="btn btn-129 admin-action-primary" type="submit"><span>Save record</span></button>
+                <a class="btn btn-129" href="{% url 'admin_module' module_name %}"><span>Cancel</span></a>
+            </div>
+        </form>
+    </section>
+    {% include 'admin/_right_sidebar.html' %}
+</main>
+{% if module_name == 'devices' or module_name == 'repairs' or module_name == 'digital-listings' %}
+<script src="{% static 'js/admin-listing-image-preview.js' %}?v=20261226-catalog-image-preview" defer></script>
+{% endif %}
+{% endblock %}

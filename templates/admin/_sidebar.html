@@ -1,0 +1,74 @@
+<aside class="admin-sidebar-shell" id="admin-sidebar-nav" aria-label="Administration navigation">
+    <div class="sidebar-header">
+        <div class="logo-area">
+            <div class="logo-icon">L</div>
+            <div class="logo-text">
+                <h2>LSDT</h2>
+                <span>Admin</span>
+            </div>
+        </div>
+    </div>
+
+    <nav class="nav-links">
+        <div class="nav-section">
+            <div class="nav-section-title">Main</div>
+            <a class="nav-item{% if not active_module %} active{% endif %}" href="{% url 'admin_dashboard' %}">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+
+        {% for section in admin_nav_sections %}
+        <div class="nav-section">
+            <div class="nav-section-title">{{ section.title }}</div>
+            {% for module_key, module_title in section.modules %}
+            {% if module_key == 'storefront-add' %}
+            <a class="nav-item{% if active_module == module_key %} active{% endif %}" href="{% url 'admin_storefront_add' %}">
+            {% else %}
+            <a class="nav-item{% if active_module == module_key %} active{% endif %}" href="{% url 'admin_module' module_key %}">
+            {% endif %}
+                {% if module_key == 'users' or module_key == 'employers' or module_key == 'applications' %}<i class="fas fa-users"></i>
+                {% elif module_key == 'jobs' or module_key == 'projects' or module_key == 'categories' or module_key == 'services' %}<i class="fas fa-briefcase"></i>
+                {% elif module_key == 'storefront-add' %}<i class="fas fa-store"></i>
+                {% elif module_key == 'payments' or module_key == 'download-requests' or module_key == 'access-codes' %}<i class="fas fa-coins"></i>
+                {% elif module_key == 'support' or module_key == 'reports' %}<i class="fas fa-headset"></i>
+                {% elif module_key == 'media' or module_key == 'events' %}<i class="fas fa-photo-film"></i>
+                {% elif module_key == 'layout' or module_key == 'branding' or module_key == 'styles' or module_key == 'social' %}<i class="fas fa-palette"></i>
+                {% elif module_key == 'documents' or module_key == 'content' %}<i class="fas fa-folder-open"></i>
+                {% elif module_key == 'analytics' %}<i class="fas fa-chart-line"></i>
+                {% elif module_key == 'security' %}<i class="fas fa-shield-halved"></i>
+                {% elif module_key == 'settings' %}<i class="fas fa-gears"></i>
+                {% else %}<i class="fas fa-angle-right"></i>{% endif %}
+                <span>{{ module_title }}</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <div class="nav-divider"></div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Actions</div>
+            <a class="nav-item" href="{% url 'home' %}">
+                <i class="fas fa-house"></i>
+                <span>Back to portal</span>
+            </a>
+            <form method="post" action="{% url 'logout' %}" class="sidebar-signout-form">
+                {% csrf_token %}
+                <button type="submit" class="nav-item nav-item-button">
+                    <i class="fas fa-right-from-bracket"></i>
+                    <span>Sign out</span>
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="avatar-sm">AD</div>
+        <div class="user-meta">
+            <div class="name">{{ user.get_full_name|default:user.username|default:'Admin User' }}</div>
+            <div class="role">{{ user.profile.get_role_display|default:'Administrator' }}</div>
+        </div>
+        <i class="fas fa-chevron-down nav-profile-caret"></i>
+    </div>
+</aside>

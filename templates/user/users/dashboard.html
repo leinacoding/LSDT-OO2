@@ -1,0 +1,458 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ role_details.label }} Dashboard | LSDT{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/user-workspace.css' %}?v=20261228-role-actions-v1">
+<link rel="stylesheet" href="{% static 'css/work-marketplace.css' %}?v=20261227-member-dashboard">
+<link rel="stylesheet" href="{% static 'css/campaign-dashboard.css' %}?v=20261227-member-dashboard">
+{% endblock %}
+{% block content %}
+<main class="user-workspace user-role-{{ profile.role }}" id="overview">
+  <aside class="user-sidebar" aria-label="Dashboard navigation">
+    <a class="user-brand" href="{% url 'user_dashboard' %}#user-overview">
+      <span>L</span>
+      <div><strong>LSDT</strong><small>USER DASHBOARD</small></div>
+    </a>
+    <button class="user-menu-toggle" type="button" data-user-menu-toggle aria-expanded="false">
+      <i class="bi bi-grid" aria-hidden="true"></i> Dashboard menu
+    </button>
+    <nav class="user-nav" data-user-nav aria-label="Workspace sections">
+      <span class="dashboard-nav-group-title">Dashboard</span>
+      <a class="is-active" href="#user-overview" data-user-dashboard-home><i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard</a>
+      <a href="#user-requests"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> Requests</a>
+      <a href="#user-files"><i class="bi bi-file-earmark-lock" aria-hidden="true"></i> Files &amp; views</a>
+      <a href="#user-payments"><i class="bi bi-credit-card" aria-hidden="true"></i> Payments</a>
+      <a href="#campaigns"><i class="bi bi-megaphone" aria-hidden="true"></i> Advertisement campaigns</a>
+      <a href="#user-commissions"><i class="bi bi-people" aria-hidden="true"></i> Commissions &amp; referrals</a>
+      {% if profile.role == 'cybersecurity' %}
+      <a href="#cybersecurity"><i class="bi bi-shield-check" aria-hidden="true"></i> Cyber Online workspace</a>
+      {% endif %}
+      {% if profile.role == 'employment' or profile.role == 'freelancer' or profile.role == 'student' or profile.role == 'cybersecurity' %}
+      <a href="#work-profile"><i class="bi bi-person-workspace" aria-hidden="true"></i> Work profile</a>
+      <a href="#portfolio"><i class="bi bi-folder2" aria-hidden="true"></i> Portfolio</a>
+      <a href="#job-board"><i class="bi bi-search" aria-hidden="true"></i> Browse opportunities</a>
+      <a href="#applications"><i class="bi bi-send-check" aria-hidden="true"></i> Applications</a>
+      {% endif %}
+      {% if profile.role == 'client' or profile.role == 'advertiser' %}
+      <a href="#hiring"><i class="bi bi-building" aria-hidden="true"></i> Hiring</a>
+      <a href="#job-board"><i class="bi bi-search" aria-hidden="true"></i> Browse opportunities</a>
+      {% endif %}
+      <a href="#user-support"><i class="bi bi-life-preserver" aria-hidden="true"></i> Message support / Complaints</a>
+      <a href="#user-notifications"><i class="bi bi-bell" aria-hidden="true"></i> Notifications</a>
+      <a href="#user-settings"><i class="bi bi-sliders" aria-hidden="true"></i> Workspace settings</a>
+    </nav>
+    <form method="post" action="{% url 'logout' %}" class="user-signout">
+      {% csrf_token %}
+      <button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button>
+    </form>
+  </aside>
+
+  <div class="user-main">
+    <header class="user-topbar">
+      <div>
+        <span class="user-breadcrumb">{{ role_details.label }} dashboard</span>
+        <h1>{{ user_workspace.headline|default:'Your dashboard' }}</h1>
+      </div>
+      <div class="user-top-actions">
+        <a class="user-icon-button" href="#user-notifications" aria-label="View notifications">
+          <i class="bi bi-bell" aria-hidden="true"></i>
+        </a>
+        <button type="button" class="user-icon-button" data-user-support-open aria-label="Open support request">
+          <i class="bi bi-chat-dots" aria-hidden="true"></i>
+        </button>
+        <div class="user-avatar" aria-hidden="true">{{ request.user.first_name|first|default:request.user.username|first|upper }}</div>
+      </div>
+    </header>
+
+    <section class="user-overview" id="user-overview">
+      <article class="user-hero">
+        <div>
+          <span class="user-kicker">{{ role_details.label|upper }} WORKSPACE</span>
+          <h2>Hello, {{ request.user.first_name|default:request.user.username }}</h2>
+          <p>{{ user_workspace.summary|default:role_details.access }}</p>
+          <div class="user-hero-actions" aria-label="Recommended actions for {{ role_details.label }} account">
+            <a class="user-hero-action" href="#user-requests"><i class="bi bi-arrow-down-right-circle" aria-hidden="true"></i> View my activity</a>
+            {% if profile.role == 'employment' %}
+            <button class="user-hero-action user-hero-action-primary" type="button" data-user-request-open data-work-services-open>
+              <i class="bi bi-calendar-plus" aria-hidden="true"></i> Book a service
+            </button>
+            {% elif profile.role == 'cybersecurity' %}
+            <a class="user-hero-action user-hero-action-primary" href="#cybersecurity"><i class="bi bi-shield-check" aria-hidden="true"></i> Open Cyber Online</a>
+            <a class="user-hero-action" href="#job-board"><i class="bi bi-search" aria-hidden="true"></i> Find approved opportunities</a>
+            {% elif profile.role == 'student' or profile.role == 'freelancer' %}
+            <a class="user-hero-action user-hero-action-primary" href="#job-board"><i class="bi bi-search" aria-hidden="true"></i> Browse opportunities</a>
+            <a class="user-hero-action" href="#work-profile"><i class="bi bi-person-workspace" aria-hidden="true"></i> Update work profile</a>
+            {% elif profile.role == 'client' or profile.role == 'advertiser' %}
+            <a class="user-hero-action user-hero-action-primary" href="#post-opportunity"><i class="bi bi-plus-circle" aria-hidden="true"></i> Post a job</a>
+            <a class="user-hero-action" href="#applicants"><i class="bi bi-people" aria-hidden="true"></i> Review applicants</a>
+            {% else %}
+            <button class="user-hero-action user-hero-action-primary" type="button" data-user-request-open>
+              <i class="bi bi-plus-circle" aria-hidden="true"></i> Start a request
+            </button>
+            <a class="user-hero-action" href="#user-support"><i class="bi bi-chat-dots" aria-hidden="true"></i> Contact support</a>
+            {% endif %}
+          </div>
+        </div>
+        <div class="user-availability">
+          <span class="user-status-dot"></span>
+          {{ user_workspace.get_availability_display }}
+        </div>
+        <div class="user-hero-art" aria-hidden="true">
+          <img src="{% get_media_prefix %}admin-media/leina_system.jpeg" alt="" loading="lazy">
+        </div>
+      </article>
+
+      <div class="user-stat-grid">
+        <article class="user-stat">
+          <i class="bi bi-ticket-perforated" aria-hidden="true"></i>
+          <div><span>Requests</span><strong>{{ proposals|length }}</strong></div>
+        </article>
+        <article class="user-stat">
+          <i class="bi bi-file-earmark-lock" aria-hidden="true"></i>
+          <div><span>My files</span><strong>{{ work_documents|length }}</strong></div>
+        </article>
+        <article class="user-stat">
+          <i class="bi bi-credit-card" aria-hidden="true"></i>
+          <div><span>Payments</span><strong>{{ payments|length }}</strong></div>
+        </article>
+        <article class="user-stat">
+          <i class="bi bi-life-preserver" aria-hidden="true"></i>
+          <div><span>Open tickets</span><strong>{{ support_tickets|length }}</strong></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="user-section-grid">
+      <article class="user-panel" id="user-requests">
+        <header class="user-panel-heading">
+          <div><span>Services &amp; projects</span><h2><i class="bi bi-ticket-perforated user-panel-icon" aria-hidden="true"></i>My requests</h2></div>
+          {% if profile.role == 'employment' %}
+          <button class="user-primary" type="button" data-user-request-open data-work-services-open>Book a New Service</button>
+          {% else %}
+          <button class="user-primary" type="button" data-user-request-open>New request</button>
+          {% endif %}
+        </header>
+        <div class="user-record-list">
+          {% for proposal in proposals|slice:':8' %}
+          <article class="user-record">
+            <div>
+              <strong>{{ proposal.title }}</strong>
+              <small>{{ proposal.ticket_reference }} · Updated {{ proposal.updated_at|date:'M j, Y' }}</small>
+            </div>
+            <span class="user-status">{{ proposal.get_status_display }}</span>
+            {% if proposal.status == 'awaiting_payment' and proposal.price %}
+            <a href="{% url 'pay_for_proposal' proposal.pk %}">Continue payment</a>
+            {% endif %}
+            <details class="user-request-updates">
+              <summary>Progress and messages</summary>
+              <div class="user-request-timeline">
+                {% for update in proposal.progress_updates.all|slice:':5' %}
+                <span><strong>{{ update.title }}</strong><small>{{ update.get_status_display }} · {{ update.created_at|date:'M j, Y' }}</small></span>
+                {% empty %}<span>No progress updates yet.</span>{% endfor %}
+              </div>
+              <div class="user-request-comments">
+                {% for comment in proposal.comments.all|slice:':5' %}
+                <p><strong>{{ comment.user.get_username }}</strong> · {{ comment.created_at|date:'M j, Y, H:i' }}<br>{{ comment.message }}</p>
+                {% empty %}<p>No messages on this request yet.</p>{% endfor %}
+              </div>
+              <form method="post" action="{% url 'submit_project_comment' proposal.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="dashboard_source" value="user_workspace">
+                <label for="proposal-message-{{ proposal.pk }}">Send a message</label>
+                <textarea id="proposal-message-{{ proposal.pk }}" name="message" rows="2" maxlength="4000" required></textarea>
+                <button class="user-secondary" type="submit">Send message</button>
+              </form>
+            </details>
+          </article>
+          {% empty %}
+          <div class="user-empty">No project requests yet.</div>
+          {% endfor %}
+        </div>
+      </article>
+
+      <article class="user-panel" id="user-files">
+        <header class="user-panel-heading">
+          <div><span>Protected account items</span><h2><i class="bi bi-file-earmark-lock user-panel-icon" aria-hidden="true"></i>{% if profile.role == 'employment' %}My work files{% else %}Files &amp; document access{% endif %}</h2></div>
+        </header>
+        <div class="user-record-list">
+          {% for document in work_documents|slice:':8' %}
+          <article class="user-record">
+            <div>
+              <strong>{{ document.title }}</strong>
+              <small>{{ document.get_progress_status_display }} · {{ document.display_progress_percent }}% complete</small>
+              {% if document.proposal %}<small>Request {{ document.proposal.ticket_reference }} · {{ document.proposal.title }}</small>{% endif %}
+            </div>
+            <a href="{% url 'work_document_view' document.pk %}">View / request access</a>
+            {% if document.file and document.direct_download_available %}
+            <a href="{% url 'download_work_document' document.pk %}">Download</a>
+            {% endif %}
+          </article>
+          {% empty %}
+          <div class="user-empty">No assigned files are available.</div>
+          {% endfor %}
+        </div>
+        {% if document_download_history %}
+        <details class="user-history">
+          <summary>Recent download history</summary>
+          {% for download in document_download_history|slice:':8' %}
+          <span>{{ download.document.title }} · {{ download.downloaded_at|date:'M j, Y, H:i' }}</span>
+          {% endfor %}
+        </details>
+        {% endif %}
+      </article>
+
+      <article class="user-panel" id="user-payments">
+        <header class="user-panel-heading">
+          <div><span>Your account</span><h2><i class="bi bi-credit-card user-panel-icon" aria-hidden="true"></i>{% if profile.role == 'employment' %}Payments &amp; downloads / Payment history{% else %}Payments &amp; downloads{% endif %}</h2></div>
+        </header>
+        <div class="user-record-list">
+          {% for payment in payments|slice:':10' %}
+          <article class="user-record">
+            <div>
+              <strong>
+                {% if payment.project %}{{ payment.project.title }}
+                {% elif payment.proposal %}{{ payment.proposal.title }}
+                {% elif payment.download_request %}{{ payment.download_request.document.title }}
+                {% else %}Portal payment{% endif %}
+              </strong>
+              <small>{{ payment.reference }} · KES {{ payment.amount }} · {{ payment.created_at|date:'M j, Y' }}</small>
+            </div>
+            <span class="user-status status-{{ payment.status }}">{{ payment.get_status_display }}</span>
+          </article>
+          {% empty %}
+          <div class="user-empty">No payment records yet.</div>
+          {% endfor %}
+        </div>
+        {% if profile.role == 'employment' %}<h3>Project downloads</h3>{% endif %}
+        {% for project in projects|slice:':6' %}
+        <article class="user-project">
+          <strong>{{ project.title }}</strong>
+          <small>{{ project.summary|truncatewords:18 }}</small>
+          {% if project.download_ready %}
+          <a href="{% url 'project_detail' project.pk %}">View project</a>
+          {% else %}
+          <small>Project access and payment actions unlock when an administrator marks the deliverable ready.</small>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </article>
+
+      <article class="user-panel" id="user-support">
+        <header class="user-panel-heading">
+          <div><span>Account help</span><h2><i class="bi bi-life-preserver user-panel-icon" aria-hidden="true"></i>Complaints &amp; support</h2></div>
+          {% if profile.role == 'employment' %}
+          <button class="user-secondary" type="button" data-user-support-open>Message Admin</button>
+          {% else %}
+          <button class="user-secondary" type="button" data-user-support-open>Message support</button>
+          {% endif %}
+        </header>
+        <div class="user-record-list">
+          {% for ticket in support_tickets|slice:':8' %}
+          <details class="user-support-thread">
+            <summary>
+              <span><strong>{{ ticket.subject }}</strong><small>{{ ticket.reference }} · {{ ticket.created_at|date:'M j, Y' }}</small></span>
+              <span class="user-status">{{ ticket.get_status_display }}</span>
+            </summary>
+            <div class="user-support-messages">
+              <article><span>You</span><p>{{ ticket.description|linebreaksbr }}</p><small>{{ ticket.created_at|date:'M j, Y, H:i' }}</small></article>
+              {% for reply in ticket.replies.all %}
+              <article class="{% if reply.is_staff_reply %}is-admin{% endif %}">
+                <span>{% if reply.is_staff_reply %}LSDT administrator{% else %}You{% endif %}</span>
+                <p>{{ reply.message|linebreaksbr }}</p>
+                <small>{{ reply.created_at|date:'M j, Y, H:i' }}</small>
+              </article>
+              {% endfor %}
+            </div>
+            {% if ticket.status != 'closed' %}
+            <form method="post" class="user-support-reply">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="reply_support">
+              <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
+              <label for="ticket-reply-{{ ticket.pk }}">Reply to administrator</label>
+              <textarea id="ticket-reply-{{ ticket.pk }}" name="message" maxlength="4000" rows="3" required></textarea>
+              <button class="user-primary" type="submit">Send reply</button>
+            </form>
+            {% else %}
+            <p class="user-support-closed">This ticket is closed. Contact support to open a new conversation.</p>
+            {% endif %}
+          </details>
+          {% empty %}<div class="user-empty">No support tickets yet.</div>{% endfor %}
+        </div>
+      </article>
+
+      <article class="user-panel user-commission-panel" id="user-commissions">
+        <header class="user-panel-heading">
+          <div><span>Referral earnings</span><h2><i class="bi bi-people user-panel-icon" aria-hidden="true"></i>Commissions &amp; referrals</h2></div>
+        </header>
+        <p>Share your personal referral link. A commission is recorded after the referred account completes a payment verified by an administrator. Current referral rate: {{ referral_commission_rate }}%.</p>
+        <label for="referral-link">Your referral link</label>
+        <div class="user-inline-form">
+          <input id="referral-link" type="url" value="{{ referral_url }}" readonly>
+          <button type="button" data-copy-referral>Copy link</button>
+        </div>
+        <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
+        <div class="user-record-list">
+          <article class="user-record"><div><strong>Unique visits</strong></div><span class="user-status">{{ referral_click_count }}</span></article>
+          <article class="user-record"><div><strong>Registrations</strong></div><span class="user-status">{{ referral_registration_count }}</span></article>
+          <article class="user-record"><div><strong>Paid referrals</strong></div><span class="user-status">{{ referral_qualified_count }}</span></article>
+        </div>
+        <div class="user-balance">
+          <span>Available balance</span>
+          <strong>KES {{ referral_available_balance|floatformat:2 }}</strong>
+        </div>
+        <p>Earned: KES {{ referral_earned_total|floatformat:2 }} · Paid out: KES {{ referral_paid_total|floatformat:2 }}</p>
+        <p>Campaign commissions pending review or approved: KES {{ campaign_commission_total|floatformat:2 }}.</p>
+        <form method="post" class="user-inline-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="withdraw_commission">
+          <label for="user-withdrawal">Withdrawal amount</label>
+          <input id="user-withdrawal" name="amount" type="number" min="0.01" max="{{ referral_available_balance }}" step="0.01" placeholder="KES">
+          <button type="submit">Request payout</button>
+        </form>
+        <h3>Commission history</h3>
+        <div class="user-record-list">
+          {% for commission in referral_commissions %}
+          <article class="user-record">
+            <div><strong>KES {{ commission.amount|floatformat:2 }} · {{ commission.get_status_display }}</strong><small>Payment {{ commission.payment.reference }} · {{ commission.created_at|date:'d M Y, H:i' }} · {{ commission.rate_percent }}%</small></div>
+            <span class="user-status">{{ commission.referral.referred_user.get_username }}</span>
+          </article>
+          {% empty %}<div class="user-empty">Verified referral commissions will appear here.</div>{% endfor %}
+        </div>
+        <h3>Campaign commissions</h3>
+        <div class="user-record-list">
+          {% for commission in campaign_commissions %}
+          <article class="user-record">
+            <div><strong>KES {{ commission.amount|floatformat:2 }} · {{ commission.get_status_display }}</strong><small>{{ commission.campaign.name }} · Payment {{ commission.payment.reference }} · {{ commission.rate_percent }}%</small></div>
+          </article>
+          {% empty %}<div class="user-empty">Campaign commissions will appear here.</div>{% endfor %}
+        </div>
+        <h3>Withdrawal history</h3>
+        <div class="user-record-list">
+          {% for withdrawal in commission_withdrawals %}
+          <article class="user-record">
+            <div><strong>{{ withdrawal.reference }} · KES {{ withdrawal.amount|floatformat:2 }}</strong><small>{{ withdrawal.get_status_display }} · Requested {{ withdrawal.created_at|date:'d M Y, H:i' }}{% if withdrawal.review_note %} · Administrator: {{ withdrawal.review_note }}{% endif %}</small></div>
+            {% if withdrawal.payout_reference %}<span class="user-status">{{ withdrawal.payout_reference }}</span>{% endif %}
+          </article>
+          {% empty %}<div class="user-empty">You have not requested a commission withdrawal.</div>{% endfor %}
+        </div>
+      </article>
+
+      {% if profile.role == 'employment' or profile.role == 'freelancer' or profile.role == 'student' or profile.role == 'cybersecurity' %}
+      {% include 'user/users/sections/work.html' %}
+      {% endif %}
+      {% if profile.role == 'cybersecurity' %}
+      {% include 'user/users/sections/cybersecurity.html' %}
+      {% endif %}
+      {% if profile.role == 'client' or profile.role == 'advertiser' %}
+      {% include 'user/users/sections/hiring.html' %}
+      {% endif %}
+      {% if can_apply_for_work or can_post_jobs %}
+      {% include 'user/users/sections/opportunities.html' %}
+      {% endif %}
+      {% include 'user/users/sections/campaigns.html' %}
+
+      <article class="user-panel" id="user-settings">
+        <header class="user-panel-heading">
+          <div><span>Personal workspace</span><h2><i class="bi bi-sliders user-panel-icon" aria-hidden="true"></i>Workspace settings</h2></div>
+        </header>
+        <form method="post" class="user-settings-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update_workspace">
+          <label for="user-headline">Professional headline</label>
+          <input id="user-headline" name="headline" maxlength="160" value="{{ user_workspace.headline }}">
+          <label for="user-summary">About you</label>
+          <textarea id="user-summary" name="summary" rows="4">{{ user_workspace.summary }}</textarea>
+          <label for="user-website">Website</label>
+          <input id="user-website" name="website" type="url" value="{{ user_workspace.website }}" placeholder="https://">
+          <label for="user-availability">Availability</label>
+          <select id="user-availability" name="availability">
+            {% for value, label in user_workspace.AVAILABILITY_CHOICES %}
+            <option value="{{ value }}" {% if user_workspace.availability == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <label for="user-notifications">Notifications</label>
+          <select id="user-notifications" name="notification_preference">
+            {% for value, label in user_workspace.NOTIFICATION_CHOICES %}
+            <option value="{{ value }}" {% if user_workspace.notification_preference == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button class="user-primary" type="submit">Save workspace</button>
+        </form>
+      </article>
+    </section>
+
+    {% if dashboard_advertisement %}
+    <section class="user-panel" aria-label="Dashboard announcement">
+      <span class="user-kicker">MESSAGE FROM LSDT</span>
+      <h2><i class="bi bi-megaphone user-panel-icon" aria-hidden="true"></i>{{ dashboard_advertisement.title }}</h2>
+      <p>{{ dashboard_advertisement.body|linebreaksbr }}</p>
+      {% if dashboard_advertisement.button_url %}
+      <a class="user-primary" href="{{ dashboard_advertisement.button_url }}">{{ dashboard_advertisement.button_label|default:'Open' }}</a>
+      {% endif %}
+      <form method="post" action="{% url 'dismiss_dashboard_advertisement' dashboard_advertisement.pk %}">
+        {% csrf_token %}
+        <button class="user-secondary" type="submit">Dismiss</button>
+      </form>
+    </section>
+    {% endif %}
+
+    <section class="user-panel user-notifications" id="user-notifications" aria-label="Notifications">
+      <header class="user-panel-heading"><div><span>Latest updates</span><h2><i class="bi bi-bell user-panel-icon" aria-hidden="true"></i>Notifications</h2></div></header>
+      {% for notification in notifications|slice:':6' %}
+      <article><i class="bi bi-bell" aria-hidden="true"></i><div><strong>{{ notification.title }}</strong><small>{% if notification.title == 'Access code sent' %}{{ notification.body|linebreaksbr }}{% else %}{{ notification.body|truncatechars:140 }}{% endif %}</small></div></article>
+      {% empty %}
+      <p class="user-empty">No notifications yet. Account updates and messages from the administrator will appear here.</p>
+      {% endfor %}
+    </section>
+  </div>
+</main>
+
+<dialog class="user-dialog" id="user-request-dialog" aria-labelledby="user-request-title">
+  <form method="post" class="user-dialog-card">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="submit_request">
+    <header><div><span>Project request</span><h2 id="user-request-title">Browse services without leaving your dashboard</h2></div><button type="button" data-user-dialog-close aria-label="Close">×</button></header>
+    <label for="user-request-title-field">Request title</label>
+    <input id="user-request-title-field" name="title" maxlength="180" required>
+    <label for="user-request-summary">Short summary</label>
+    <input id="user-request-summary" name="summary" maxlength="260">
+    <label for="user-request-details">What do you need?</label>
+    <textarea id="user-request-details" name="details" rows="5" maxlength="20000" required></textarea>
+    <label for="user-request-channel">Preferred contact</label>
+    <select id="user-request-channel" name="preferred_contact_channel">
+      {% for value, label in communication_channel_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+    <small>Only saved contact methods are listed. This records your preference for admin follow-up; the site does not send SMS, WhatsApp, or email automatically.</small>
+    <fieldset>
+      <legend>Services</legend>
+      <div class="user-service-options">
+        {% for service in services|slice:':18' %}
+        <label><input type="checkbox" name="services" value="{{ service.pk }}"> {{ service.title }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <button class="user-primary" type="submit">Submit request</button>
+  </form>
+</dialog>
+
+<dialog class="user-dialog" id="user-support-dialog" aria-labelledby="user-support-title">
+  <form method="post" class="user-dialog-card">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="submit_support">
+    <header><div><span>Private support</span><h2 id="user-support-title">Send complaint or support message</h2></div><button type="button" data-user-dialog-close aria-label="Close">×</button></header>
+    <label for="user-support-category">Category</label>
+    <select id="user-support-category" name="category">
+      {% for value, label in ticket_category_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+    <label for="user-support-subject">Subject</label>
+    <input id="user-support-subject" name="subject" maxlength="180" required>
+    <label for="user-support-description">Description</label>
+    <textarea id="user-support-description" name="description" rows="5" maxlength="4000" required></textarea>
+    <button class="user-primary" type="submit">Send to support</button>
+  </form>
+</dialog>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% static 'js/user-workspace.js' %}?v=20261227-stable-section-scroll" defer></script>
+<script src="{% static 'js/work-dashboard.js' %}?v=20261227-member-dashboard" defer></script>
+{% endblock %}

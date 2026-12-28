@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ project.title }} | LSDT{% endblock %}
+{% block body_class %}{% if portal_is_admin %} admin-shell{% endif %}{% endblock %}
+{% block extra_head %}{% if portal_is_admin %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"><link rel="stylesheet" href="{% static 'css/admin.css' %}?v=20261227-admin-button-system">{% endif %}{% endblock %}
+{% block content %}
+{% if portal_is_admin %}
+<main class="custom-admin-page project-admin-page">
+  {% include 'admin/_sidebar.html' with active_module='projects' %}
+  <section class="custom-admin-content">
+{% elif profile %}
+<main class="inner-page dashboard-shell dashboard-layout dashboard-role-{{ profile.role|default:'member' }} project-detail-dashboard">
+  {% include 'includes/dashboard_sidebar.html' %}
+  <div class="dashboard-main" id="overview">
+{% else %}
+<div class="detail-shell inner-page{% if not portal_right_sidebar_section or portal_right_sidebar_section.content %} has-right-sidebar{% endif %}">
+  <main>
+{% endif %}
+    {% if project_admin and not has_download_file %}
+      <div class="locked-box project-upload-required">
+        <span class="eyebrow">Admin project setup</span>
+        <h1>{{ project.title }}</h1>
+        <p>This project stays hidden from users until its real deliverable is uploaded.</p>
+        <a href="{% url 'admin_module_edit' 'projects' project.pk %}" class="btn btn-accent">Upload project file</a>
+      </div>
+    {% else %}
+      <div class="eyebrow">Project / {{ project.client }}</div>
+      <div class="project-hero">
+        <img src="{{ project.image_url }}" alt="{{ project.title }}">
+        <div>
+          <h1>{{ project.title }}</h1>
+          <p class="page-lead">{{ project.summary }}</p>
+          {% if project_admin %}
+            {% if not download_ready %}<p class="read-only-notice">User downloads are disabled until you check Download ready in Project Management.</p>{% endif %}
+            <a href="{% url 'download_project' project.pk %}" class="btn btn-accent">Download project/work</a>
+            <a href="{% url 'admin_module_edit' 'projects' project.pk %}" class="btn btn-light">Manage project file</a>
+          {% elif not project.is_paid %}
+            <a href="{% url 'download_project' project.pk %}" class="btn btn-accent">Download project/work</a>
+          {% elif has_paid and has_verified_code %}
+            <p class="read-only-notice">Your access code has been verified.</p>
+            <a href="{% url 'download_project' project.pk %}" class="btn btn-accent">Download project/work</a>
+          {% elif has_paid %}
+            <div class="locked-box">
+              <strong>Payment confirmed — verify your access code</strong>
+              <p>
+                The administrator will send your code to the Notifications area of your portal dashboard.
+                External email, SMS, and WhatsApp delivery are not configured.
+              </p>
+              <form method="post" action="{% url 'redeem_project_code' project.pk %}">
+                {% csrf_token %}
+                <label for="project-access-code">Access code from your dashboard notification</label>
+                <input id="project-access-code" name="access_code" type="text" maxlength="80" autocomplete="one-time-code" required>
+                <button class="btn btn-accent" type="submit">Verify code and download</button>
+              </form>
+            </div>
+          {% elif payment_confirmed %}
+            <div class="locked-box">
+              <strong>Payment confirmed — access code pending</strong>
+              <p>An administrator still needs to issue your access code. No additional payment is required.</p>
+            </div>
+          {% else %}
+            <div class="locked-box">
+              <strong>Ready to download</strong>
+              <p>Submit your payment request, then download after admin confirmation and code verification.</p>
+              <a href="{% url 'pay_for_project' project.pk %}" class="btn btn-accent">Pay to download · KES {{ project.price }}</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      {% if project.services.exists %}
+        <p class="signal-type mt-4">Related services: {% for service in project.services.all %}{{ service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+      {% endif %}
+    {% endif %}
+{% if portal_is_admin %}
+  </section>
+</main>
+{% elif profile %}
+  </div>
+</main>
+{% else %}
+  </main>
+  {% if not portal_right_sidebar_section or portal_right_sidebar_section.content %}
+  {% include 'includes/right_sidebar.html' %}
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

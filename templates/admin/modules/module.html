@@ -1,0 +1,506 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/admin-module.css' %}?v=20261228-homepage-traffic">{% endblock %}
+{% block title %}{{ title }} | LSDT Admin{% endblock %}
+{% block content %}
+<main class="custom-admin-page">
+    {% include 'admin/_sidebar.html' with active_module=module_name %}
+    <button class="admin-sidebar-backdrop" type="button" data-admin-nav-close aria-label="Close navigation" hidden></button>
+    <section class="custom-admin-content">
+        <div class="custom-admin-header"><div><button class="admin-mobile-toggle" type="button" data-admin-nav-toggle aria-expanded="false" aria-controls="admin-sidebar-nav"><i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span></button><span class="super-admin-kicker">LSDT administration</span><h1>{{ title }}</h1><p>{{ description }}</p></div><span class="custom-admin-badge">Super Admin access</span></div>
+        <details class="dashboard-help">
+            <summary>How to use {{ title }}</summary>
+            <p>
+                {% if module_name == 'documents' %}Choose Add record to assign a private document. Select the request owner, link the matching project request when applicable, attach the file, and mark it Completed only when ready. Users see the linked file in Files & views; view-only access and downloads remain separate.
+                {% elif module_name == 'projects' %}Open a project to edit it or choose Add record. Attach the real deliverable and check Download ready only when the project is complete; paid project access still requires payment verification.
+                {% elif module_name == 'proposals' %}Review the user's request and private attachments. Move requests only through the available status transitions; assign a staff member before selecting Assigned, and attach a completed private work document before selecting Completed.
+                {% elif module_name == 'downloads' %}This read-only list records completed protected-file downloads, including the user, file, payment reference where applicable, and time.
+                {% elif module_name == 'payments' %}Verify the payment evidence before marking it paid. A paid project or booking with a ready deliverable receives a generated code; use Send code to user dashboard to notify its owner inside the portal.
+                {% elif module_name == 'view-requests' %}Review the document, user, and reason. Approval creates a view-only code; use Send code to user dashboard to deliver it inside the portal. View codes never grant downloads.
+                {% elif module_name == 'access-codes' %}Review active user-specific codes and use Send code to user dashboard when the user should receive their code. View-only codes do not authorize downloads.
+                {% elif module_name == 'categories' %}Enter job-area names as plain text; the public left sidebar and job category choices use this list automatically. Add, edit, reorder, and delete areas here. Reassign jobs before deleting an area that is in use.
+                {% elif module_name == 'notifications' %}Create a private message by choosing one recipient, or leave Recipient blank to notify all portal users. Messages appear in the portal notification center; email, SMS, and push delivery are not configured.
+                {% elif module_name == 'analytics' %}Review the grouped metrics as read-only summaries. Use the related module links when you need to inspect or change records.
+                {% else %}Use search and available filters to find records. Open a record to review or edit it; use Add record when available. Save changes in the form and use the sidebar to move to another module.
+                {% endif %}
+            </p>
+        </details>
+        {% if module_name != 'analytics' %}<form class="custom-admin-toolbar admin-filter-bar" method="get"><label class="visually-hidden" for="admin-search">Search records</label><input id="admin-search" name="q" value="{{ query }}" placeholder="Search {{ title|lower }}..." type="search"><label class="visually-hidden" for="admin-status">Filter by status</label>{% if status_choices %}<select id="admin-status" name="status"><option value="">All statuses</option>{% for value, label in status_choices %}<option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endif %}{% if role_choices %}<label class="visually-hidden" for="admin-role">Filter by role</label><select id="admin-role" name="role"><option value="">All roles</option>{% for value, label in role_choices %}<option value="{{ value }}"{% if selected_role == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endif %}<button class="btn btn-129 btn-sm admin-action-primary" type="submit"><span>Filter</span></button>{% if page_obj %}<strong>{{ page_obj.paginator.count }} records</strong>{% endif %}<span>Private administration workspace</span>{% if can_edit and module_name != 'branding' %}<a class="btn btn-129 btn-sm admin-action-primary" href="{% url 'admin_module_add' module_name %}"><span>Add record</span></a>{% endif %}</form>{% endif %}
+        {% if module_name == 'analytics' %}
+        <div class="admin-insights-grid" aria-label="Platform insights">
+            {% for group in analytics_groups %}
+            <section class="admin-insights-panel">
+                <h2>{{ group.title }}</h2>
+                <dl>
+                    {% for metric in group.metrics %}
+                    <div><dt>{{ metric.label }}</dt><dd>{{ metric.value }}</dd></div>
+                    {% endfor %}
+                </dl>
+            </section>
+            {% endfor %}
+        </div>
+        <section class="admin-insights-panel admin-traffic-panel">
+            <h2>Homepage visits by device</h2>
+            <p>Counts start when this tracking is enabled. Only homepage/catalog page loads are counted; IP addresses and raw browser details are not stored. A unique daily session is one browser session counted once per day.</p>
+            <div class="admin-traffic-table-wrap">
+                <table class="admin-traffic-table">
+                    <thead><tr><th>Device</th><th>Unique daily sessions</th><th>Page views</th></tr></thead>
+                    <tbody>
+                        {% for device in homepage_traffic_devices %}
+                        <tr><th scope="row">{{ device.label }}</th><td>{{ device.unique_daily_sessions }}</td><td>{{ device.page_views }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <h3>Daily totals · last 30 days</h3>
+            <div class="admin-traffic-table-wrap">
+                <table class="admin-traffic-table">
+                    <thead><tr><th>Date</th><th>Unique daily sessions</th><th>Page views</th></tr></thead>
+                    <tbody>
+                        {% for day in homepage_traffic_days %}
+                        <tr><th scope="row">{{ day.date|date:'d M Y' }}</th><td>{{ day.unique_daily_sessions }}</td><td>{{ day.page_views }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="3">No homepage visits have been recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% elif view_requests_workspace %}
+        <div class="custom-record-list document-view-request-list">
+            {% for record in records %}
+            <article class="custom-record document-view-request-record">
+                <div>
+                    <strong>{{ record.document.title }}</strong>
+                    <small>Requested by {{ record.user.get_full_name|default:record.user.username }} · {{ record.user.email|default:'No email provided' }}</small>
+                    <small>Document owner: {{ record.document.owner.get_full_name|default:record.document.owner.username }}</small>
+                    <small>Submitted: {{ record.created_at|date:'d M Y, H:i' }} · Status: {{ record.get_status_display }}</small>
+                    <small>Reason: {{ record.reason|default:'No reason supplied' }}</small>
+                    {% if record.review_note %}<small>Administrator note: {{ record.review_note }}</small>{% endif %}
+                    {% if record.access_code %}<small>View access expires: {{ record.access_code.expires_at|date:'d M Y, H:i'|default:'No expiry configured' }}</small>{% endif %}
+                    {% if record.status == 'approved' and record.access_code %}
+                    <details class="admin-access-code">
+                        <summary>View generated code</summary>
+                        <code>{{ record.access_code.code }}</code>
+                        <small>This code unlocks read-only viewing only. Paid downloads require separate payment approval.</small>
+                    </details>
+                    <form class="view-request-review-form" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="send_code">
+                        <input type="hidden" name="request_id" value="{{ record.pk }}">
+                        <button class="btn-129 btn-sm" type="submit"><span>Send code to user dashboard</span></button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% if record.status == 'pending' %}
+                <form class="view-request-review-form" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="request_id" value="{{ record.pk }}">
+                    <label for="view-request-note-{{ record.pk }}">Decision note (optional)</label>
+                    <textarea id="view-request-note-{{ record.pk }}" name="review_note" rows="2" maxlength="1000"></textarea>
+                    <div class="record-actions">
+                        <button class="btn-129 btn-sm" type="submit" name="decision" value="approved"><span>Approve view-only access</span></button>
+                        <button class="btn-129 btn-sm admin-action-danger" type="submit" name="decision" value="rejected"><span>Reject request</span></button>
+                    </div>
+                </form>
+                {% endif %}
+            </article>
+            {% empty %}
+            <div class="empty-state">No view access requests match this filter.</div>
+            {% endfor %}
+        </div>
+        {% elif referral_workspace %}
+        <div class="custom-record-list">
+            {% for record in records %}
+            <article class="custom-record">
+                <div>
+                    <strong>{{ record.owner.get_username }}</strong>
+                    <small>{{ record.owner.email|default:'No email provided' }} · Code {{ record.code }} · {% if record.is_active %}Active{% else %}Inactive{% endif %}</small>
+                    <small>{{ record.click_count }} unique visits · {{ record.registration_count }} registrations · {{ record.qualified_count }} qualified referrals</small>
+                    <small>Created {{ record.created_at|date:'d M Y, H:i' }}</small>
+                </div>
+            </article>
+            {% empty %}<div class="empty-state">No referral links have been created yet.</div>{% endfor %}
+        </div>
+        {% elif commission_workspace %}
+        <div class="custom-record-list">
+            {% for record in records %}
+            <article class="custom-record">
+                <div>
+                    <strong>{{ record.referral.referral_link.owner.get_username }} · KES {{ record.amount|floatformat:2 }} · {{ record.get_status_display }}</strong>
+                    <small>Referred user: {{ record.referral.referred_user.get_username }} · Verified payment: {{ record.payment.reference }} · KES {{ record.payment.amount }}</small>
+                    <small>Commission rate: {{ record.rate_percent }}% · Recorded {{ record.created_at|date:'d M Y, H:i' }}</small>
+                </div>
+            </article>
+            {% empty %}<div class="empty-state">No referral commissions have been recorded.</div>{% endfor %}
+        </div>
+        {% elif withdrawal_workspace %}
+        <div class="custom-record-list">
+            {% for record in records %}
+            <article class="custom-record">
+                <div>
+                    <strong>{{ record.reference }} · {{ record.user.get_username }} · KES {{ record.amount|floatformat:2 }}</strong>
+                    <small>{{ record.get_status_display }} · Requested {{ record.created_at|date:'d M Y, H:i' }}</small>
+                    {% if record.reviewed_by %}<small>Reviewed by {{ record.reviewed_by.get_username }}{% if record.reviewed_at %} · {{ record.reviewed_at|date:'d M Y, H:i' }}{% endif %}</small>{% endif %}
+                    {% if record.payout_reference %}<small>Payout transaction: {{ record.payout_reference }}</small>{% endif %}
+                    {% if record.review_note %}<small>Review note: {{ record.review_note }}</small>{% endif %}
+                </div>
+                {% if record.status == 'pending' or record.status == 'approved' %}
+                <form method="post" class="view-request-review-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="withdrawal_id" value="{{ record.pk }}">
+                    <label for="withdrawal-note-{{ record.pk }}">Review note</label>
+                    <textarea id="withdrawal-note-{{ record.pk }}" name="review_note" rows="2" maxlength="1000"></textarea>
+                    {% if record.status == 'approved' %}
+                    <label for="withdrawal-payout-{{ record.pk }}">Completed payout transaction reference</label>
+                    <input id="withdrawal-payout-{{ record.pk }}" name="payout_reference" maxlength="120">
+                    {% endif %}
+                    <div class="record-actions">
+                        {% if record.status == 'pending' %}<button class="btn-129 btn-sm" type="submit" name="decision" value="approved"><span>Approve</span></button>{% endif %}
+                        {% if record.status == 'approved' %}<button class="btn-129 btn-sm" type="submit" name="decision" value="paid"><span>Record payout</span></button>{% endif %}
+                        <button class="btn-129 btn-sm admin-action-danger" type="submit" name="decision" value="rejected"><span>Reject</span></button>
+                    </div>
+                </form>
+                {% endif %}
+            </article>
+            {% empty %}<div class="empty-state">No commission withdrawals are waiting for review.</div>{% endfor %}
+        </div>
+        {% elif module_name == 'download-requests' %}
+        <div class="custom-record-list document-download-request-list">
+            {% for record in records %}
+            <article class="custom-record document-download-request-record">
+                <div>
+                    <strong>{{ record.document.title }}</strong>
+                    <small>Requested by {{ record.user.get_full_name|default:record.user.username }} · {{ record.user.email|default:'No email provided' }}</small>
+                    <small>{{ record.get_status_display }} · {{ record.reference }} · {% if record.amount %}KES {{ record.amount }}{% else %}No fee recorded{% endif %}</small>
+                    {% if record.status == 'approved' %}
+                    {% for code in record.access_codes.all %}
+                    <details class="admin-access-code">
+                        <summary>View generated download code</summary>
+                        <code>{{ code.code }}</code>
+                        <small>Use the portal-send action to notify the user. The code unlocks only its approved download limit.</small>
+                    </details>
+                    <form method="post" action="{% url 'admin_module' 'access-codes' %}" class="view-request-review-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="access_code_id" value="{{ code.pk }}">
+                        <button class="btn-129 btn-sm" type="submit"><span>Send code to user dashboard</span></button>
+                    </form>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+                <span class="record-actions"><a href="{% url 'admin_module_edit' 'download-requests' record.pk %}">Review request</a></span>
+            </article>
+            {% empty %}<div class="empty-state">No download requests match this filter.</div>{% endfor %}
+        </div>
+        {% elif module_name == 'documents' %}
+        <div class="custom-record-list">
+            {% for record in records %}
+            <article class="custom-record">
+                <div>
+                    <strong>{{ record.title }}</strong>
+                    <small>Assigned to {{ record.owner.get_full_name|default:record.owner.username }} · {{ record.get_progress_status_display }} · {{ record.display_progress_percent }}% complete</small>
+                    {% if record.proposal %}<small>Request {{ record.proposal.ticket_reference }} · {{ record.proposal.title }} · {{ record.proposal.get_status_display }}</small>{% endif %}
+                    <small>{% if record.file %}File attached{% else %}No file attached{% endif %} · {% if record.progress_status == 'completed' %}User downloads enabled{% else %}User downloads blocked until completed{% endif %}</small>
+                </div>
+                <span class="record-actions"><a href="{% url 'work_document_view' record.pk %}">View assigned file</a><a href="{% url 'admin_module_edit' 'documents' record.pk %}">Edit progress / file</a></span>
+            </article>
+            {% empty %}<div class="empty-state">No assigned work documents have been added.</div>{% endfor %}
+        </div>
+        {% elif module_name == 'projects' %}
+        <div class="custom-record-list">
+            {% for record in records %}
+            <article class="custom-record">
+                <div>
+                    <strong>{{ record.title }}</strong>
+                    <small>{% if record.has_download_file %}Deliverable attached{% else %}No deliverable attached{% endif %} · {% if record.download_ready and record.has_download_file %}User downloads enabled{% else %}User downloads blocked until complete and enabled{% endif %}</small>
+                    <small>{% if record.is_paid %}Paid · KES {{ record.price }}{% else %}Free{% endif %}</small>
+                </div>
+                <span class="record-actions"><a href="{% url 'admin_module_edit' 'projects' record.pk %}">Edit / enable download</a></span>
+            </article>
+            {% empty %}<div class="empty-state">No project records have been added.</div>{% endfor %}
+        </div>
+        {% elif category_workspace %}
+        <div class="category-workspace">
+            {% for category in records %}
+            <section class="category-admin-card" data-category-card>
+                <header class="category-admin-header"><div class="category-admin-heading"><span class="section-kicker">Job area {{ category.order }}</span><h2>{{ category.icon }} {{ category.name }}</h2><small><strong>{{ category.workspace_services|length }}</strong> services shown</small></div><div class="category-admin-controls"><button class="category-toggle" type="button" data-category-toggle aria-expanded="true" aria-controls="category-services-{{ category.pk }}"><span>Hide services</span></button><div class="record-actions"><a class="btn-129 btn-sm" href="{% url 'admin_module_edit' 'categories' category.pk %}"><span>Edit area</span></a><a class="btn-129 btn-sm admin-action-primary" href="{% url 'admin_module_add' 'services' %}?category={{ category.pk }}"><span>Add service</span></a><a class="btn-129 btn-sm admin-action-danger" href="{% url 'admin_module_delete' 'categories' category.pk %}"><span>Delete area</span></a></div></div></header>
+                <div id="category-services-{{ category.pk }}" class="category-service-list">
+                    {% for service in category.workspace_services %}<article class="category-service-card"><div class="service-card-index">{{ forloop.counter|stringformat:'02d' }}</div><div class="category-service-copy"><strong>{{ service.title }}</strong><small>{{ service.subtitle|default:'Service under this job area' }}</small></div><div class="record-actions"><a href="{% url 'admin_module_edit' 'services' service.pk %}">Edit</a><a class="admin-action-danger" href="{% url 'admin_module_delete' 'services' service.pk %}">Delete</a></div></article>{% empty %}<div class="empty-state">No services under this job area yet.</div>{% endfor %}
+                </div>
+            </section>
+            {% empty %}<div class="empty-state">No job areas are available.</div>{% endfor %}
+        </div>
+        {% elif module_name == 'roles' %}
+        <div class="custom-record-list role-responsibility-list">
+            {% for record in records %}
+            <article class="custom-record role-record">
+                <div>
+                    <strong>{{ record.label }}</strong>
+                    <small>{{ record.access }}</small>
+                    <small>{{ record.user_count }} assigned user{{ record.user_count|pluralize }}</small>
+                </div>
+                <div class="role-responsibilities">
+                    <ul>
+                        {% for responsibility in record.responsibilities %}
+                        <li>{{ responsibility }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="record-actions">
+                    <a href="{% url 'admin_module' 'users' %}?role={{ record.key }}">Manage users</a>
+                    {% if record.can_assign %}<a href="{% url 'admin_module_add' 'users' %}?role={{ record.key }}">Assign user</a>{% endif %}
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-state">No role responsibilities are available yet.</div>
+            {% endfor %}
+        </div>
+        {% elif module_name == 'branding' %}
+        <div class="custom-record-list branding-record-list">
+            {% for record in records %}
+            <article class="custom-record branding-record">
+                <div class="branding-preview">
+                    {% if record.image %}<img src="{{ record.image.url }}" alt="{{ record.title|default:record.get_section_type_display }}">{% else %}<span>No image uploaded</span>{% endif %}
+                </div>
+                <div class="branding-record-copy">
+                    <strong>{{ record.get_section_type_display }}</strong>
+                    <small>{{ record.title|default:'No title set' }}</small>
+                    <small>{{ record.description|default:'No description set'|truncatechars:120 }}</small>
+                </div>
+                <span class="record-actions"><a href="{% url 'admin_module_edit' 'branding' record.pk %}">Edit {{ record.get_section_type_display|lower }}</a></span>
+            </article>
+            {% empty %}<div class="empty-state">Branding records have not been initialized.</div>{% endfor %}
+        </div>
+        {% elif module_name == 'projects' %}
+        <div class="custom-record-list admin-project-list">
+            {% for record in records %}
+            <article class="custom-record admin-project-record">
+                <div>
+                    <strong>{{ record.title }}</strong>
+                    <small>{{ record.summary|truncatechars:160 }}</small>
+                    {% if record.has_download_file %}
+                    <small>Deliverable uploaded and available to authorized users · {% if record.is_paid %}Paid access{% else %}Free access{% endif %}</small>
+                    {% else %}
+                    <small>Not shown to users yet — upload the real project file to enable downloads.</small>
+                    {% endif %}
+                </div>
+                <span class="record-actions"><a href="{% url 'admin_module_edit' 'projects' record.pk %}">{% if record.has_download_file %}Replace project file{% else %}Upload project file{% endif %}</a></span>
+            </article>
+            {% empty %}<div class="empty-state">No projects are available to manage.</div>{% endfor %}
+        </div>
+        {% elif module_name == 'dashboard-ads' %}
+        <div class="custom-record-list dashboard-ad-admin-list">
+            {% for record in records %}
+            <article class="custom-record">
+                <div>
+                    <strong>{{ record.title }}</strong>
+                    <small>{% if record.is_published %}Published{% else %}Draft{% endif %} · {% if record.audience_role_labels %}{{ record.audience_role_labels|join:', ' }}{% else %}All Employment users{% endif %}</small>
+                    <small>{{ record.body|truncatechars:220 }}</small>
+                    {% if record.starts_at %}<small>Starts {{ record.starts_at|date:'d M Y, H:i' }}</small>{% endif %}
+                    {% if record.ends_at %}<small>Ends {{ record.ends_at|date:'d M Y, H:i' }}</small>{% endif %}
+                    {% if record.button_label %}<small>Button: {{ record.button_label }}</small>{% endif %}
+                </div>
+                <span class="record-actions"><a href="{% url 'admin_module_edit' 'dashboard-ads' record.pk %}">Edit advertisement</a><a class="admin-action-danger" href="{% url 'admin_module_delete' 'dashboard-ads' record.pk %}">Delete</a></span>
+            </article>
+            {% empty %}<div class="empty-state">No dashboard advertisements have been created yet.</div>{% endfor %}
+        </div>
+        {% elif module_name == 'users' %}
+        <div class="custom-record-list admin-user-list">
+            {% for record in records %}
+            <article class="custom-record admin-user-record">
+                <div class="admin-user-details">
+                    <strong>{{ record.username }}</strong>
+                    <small>Name: {{ record.get_full_name|default:'Not provided' }}</small>
+                    <small>Email: {{ record.email|default:'Not provided' }}</small>
+                    <small>Phone: {{ record.profile.phone_number|default:'Not provided' }}</small>
+                    <small>Country: {{ record.profile.country_code|default:'Not provided' }}</small>
+                    <small>Registered: {{ record.date_joined|date:'d M Y, H:i' }}</small>
+                    <small>Last sign-in: {% if record.last_login %}{{ record.last_login|date:'d M Y, H:i' }}{% else %}Never signed in{% endif %}</small>
+                    <small>Password: securely hashed; cannot be viewed.</small>
+                </div>
+                <div class="admin-user-meta">
+                    <span>{{ record.profile.get_role_display|default:'No role' }}</span>
+                    <span>{% if record.is_active %}Active{% else %}Disabled{% endif %}</span>
+                    <span>{% if record.profile.is_approved %}Approved{% else %}Awaiting approval{% endif %}</span>
+                    <span>{% if record.is_staff %}Staff{% else %}User{% endif %}</span>
+                    <span>{% if record.profile.is_phone_verified %}Phone verified{% else %}Phone pending{% endif %}</span>
+                </div>
+                <div class="record-actions">
+                    <a href="{% url 'admin_module_edit' 'users' record.pk %}">Edit account / set password</a>
+                    <a class="admin-action-primary" href="{% url 'admin_module_add' 'notifications' %}?user={{ record.pk }}">Send portal message</a>
+                    <a class="admin-action-danger" href="{% url 'admin_module_delete' 'users' record.pk %}">Delete</a>
+                    {% if not record.profile.is_phone_verified %}<form method="post" action="{% url 'admin_verify_user_phone' record.pk %}">{% csrf_token %}<button type="submit">Verify phone</button></form>{% endif %}
+                </div>
+            </article>
+            {% empty %}<div class="empty-state">No registered users are available.</div>{% endfor %}
+        </div>
+        {% elif module_name == 'proposals' %}
+        <div class="custom-record-list proposal-admin-list">
+            {% for record in records %}
+            <article class="custom-record proposal-admin-record">
+                <div>
+                    <strong>{{ record.title }}</strong>
+                    <small>Ticket: {{ record.ticket_reference }} · {{ record.get_status_display }}</small>
+                    <small>Submitted by {{ record.user.get_full_name|default:record.user.username }} · {{ record.user.email|default:'No email provided' }}</small>
+                    {% if record.services.exists %}<small>Services: {% for service in record.services.all %}{{ service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</small>{% endif %}
+                    {% if record.details %}<small>Requirements: {{ record.details|truncatechars:240 }}</small>{% endif %}
+                    {% if record.assigned_to %}<small>Assigned to: {{ record.assigned_to.get_full_name|default:record.assigned_to.username }}</small>{% endif %}
+                    {% if record.price %}<small>Quote: KES {{ record.price }}</small>{% endif %}
+                    {% if record.expected_completion_date %}<small>Expected completion: {{ record.expected_completion_date|date:'d M Y' }}</small>{% endif %}
+                    {% for attachment in record.attachments.all %}
+                    <small><a href="{% url 'admin_proposal_attachment' record.pk attachment.pk %}">Download private attachment {{ forloop.counter }}</a></small>
+                    {% empty %}<small>No files attached</small>{% endfor %}
+                    {% for document in record.work_documents.all %}
+                    <small>Deliverable: {{ document.title }} · {{ document.get_progress_status_display }} · <a href="{% url 'work_document_view' document.pk %}">Open protected file</a></small>
+                    {% empty %}<small>No private deliverable assigned yet</small>{% endfor %}
+                    {% if record.admin_note %}<small>Admin note: {{ record.admin_note|truncatechars:180 }}</small>{% endif %}
+                </div>
+                <span class="record-actions"><a href="{% url 'admin_module_edit' 'proposals' record.pk %}">Review / update workflow</a></span>
+            </article>
+            {% empty %}<div class="empty-state">No project requests match this filter.</div>{% endfor %}
+        </div>
+        {% elif support_workspace %}
+        <div class="support-workspace" aria-label="Support conversations">
+            {% for ticket in records %}
+            <article class="support-ticket-card">
+                <header class="support-ticket-header">
+                    <div>
+                        <span class="support-ticket-reference">{{ ticket.reference }}</span>
+                        <h2>{{ ticket.subject }}</h2>
+                        <small>From {{ ticket.user.get_full_name|default:ticket.user.username }} · {{ ticket.user.email|default:'No email provided' }} · {{ ticket.created_at|date:'d M Y, H:i' }}</small>
+                    </div>
+                    <div class="support-ticket-badges">
+                        <span class="support-status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+                        <span class="support-priority-{{ ticket.priority }}">{{ ticket.get_priority_display }} priority</span>
+                    </div>
+                </header>
+
+                <div class="support-thread">
+                    <article class="support-message support-message-user">
+                        <div class="support-message-author">{{ ticket.user.get_full_name|default:ticket.user.username }}</div>
+                        <p>{{ ticket.description|linebreaksbr }}</p>
+                        <time datetime="{{ ticket.created_at|date:'c' }}">{{ ticket.created_at|date:'d M Y, H:i' }}</time>
+                    </article>
+                    {% for reply in ticket.replies.all %}
+                    <article class="support-message {% if reply.is_staff_reply %}support-message-staff{% else %}support-message-user{% endif %}">
+                        <div class="support-message-author">{% if reply.is_staff_reply %}LSDT administrator · {{ reply.author.username }}{% else %}{{ reply.author.get_full_name|default:reply.author.username }}{% endif %}</div>
+                        <p>{{ reply.message|linebreaksbr }}</p>
+                        <time datetime="{{ reply.created_at|date:'c' }}">{{ reply.created_at|date:'d M Y, H:i' }}</time>
+                    </article>
+                    {% endfor %}
+                </div>
+
+                <div class="support-ticket-actions">
+                    <form method="post" class="support-update-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update">
+                        <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
+                        <label>Status<select name="status">{% for value, label in status_choices %}<option value="{{ value }}" {% if ticket.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+                        <label>Priority<select name="priority">{% for value, label in priority_choices %}<option value="{{ value }}" {% if ticket.priority == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+                        <label>Assigned to<select name="assigned_to"><option value="">Unassigned</option>{% for staff in staff_users %}<option value="{{ staff.pk }}" {% if ticket.assigned_to_id == staff.pk %}selected{% endif %}>{{ staff.get_full_name|default:staff.username }}</option>{% endfor %}</select></label>
+                        <label class="support-internal-notes">Internal note<textarea name="internal_notes" rows="3" maxlength="4000">{{ ticket.internal_notes }}</textarea></label>
+                        <button class="btn-129" type="submit"><span>Update ticket</span></button>
+                    </form>
+                    {% if ticket.status != 'closed' %}
+                    <form method="post" class="support-reply-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reply">
+                        <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
+                        <label for="support-reply-{{ ticket.pk }}">Reply to {{ ticket.user.username }}</label>
+                        <textarea id="support-reply-{{ ticket.pk }}" name="message" rows="4" maxlength="4000" required placeholder="Write an administrator reply..."></textarea>
+                        <button class="btn-129" type="submit"><span>Send reply</span></button>
+                    </form>
+                    {% else %}
+                    <p class="support-closed-note">This ticket is closed. It must be reopened before another reply can be sent.</p>
+                    {% endif %}
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-state">No support conversations match this filter.</div>
+            {% endfor %}
+        </div>
+        {% elif module_name == 'downloads' %}
+        <div class="custom-record-list download-admin-list">
+            {% for record in records %}
+            <article class="custom-record">
+                <div>
+                    <strong>{{ record.document.title }}</strong>
+                    <small>Downloaded by {{ record.user.get_full_name|default:record.user.username }} · {{ record.downloaded_at|date:'d M Y, H:i' }}</small>
+                    {% if record.payment %}<small>Verified payment: {{ record.payment.reference }}</small>{% endif %}
+                    {% if record.ip_address %}<small>Source address: {{ record.ip_address }}</small>{% endif %}
+                </div>
+                <span class="record-arrow">›</span>
+            </article>
+            {% empty %}<div class="empty-state">No protected downloads have been recorded.</div>{% endfor %}
+        </div>
+        {% elif module_name == 'payments' %}
+        <div class="custom-record-list payment-admin-list">
+            {% for record in records %}
+            <article class="custom-record payment-admin-record">
+                <div>
+                    <strong>{% if record.proposal %}{{ record.proposal.title }}{% elif record.project %}{{ record.project.title }}{% else %}Payment without a project{% endif %}</strong>
+                    {% if record.proposal %}<small>Booking ticket: {{ record.proposal.ticket_reference }}</small>{% endif %}
+                    <small>{{ record.user.get_full_name|default:record.user.username }} · {{ record.user.email|default:'No email provided' }}</small>
+                    <small>{{ record.get_status_display }} · KES {{ record.amount }} · {{ record.reference }}</small>
+                    <small>Access-code contact preference: {{ record.get_code_delivery_channel_display }}{% if record.code_delivery_target %} · {{ record.code_delivery_target }}{% else %} · no target recorded{% endif %}</small>
+                    {% if record.status == 'paid' and record.access_code %}
+                    <details class="admin-payment-code">
+                        <summary>View generated access code</summary>
+                        <code>{{ record.access_code }}</code>
+                        <small>Use the action below to send it to the user's portal dashboard. External email or SMS is not configured.</small>
+                    </details>
+                    <form method="post" class="view-request-review-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="payment_id" value="{{ record.pk }}">
+                        <button class="btn-129 btn-sm" type="submit"><span>Send code to user dashboard</span></button>
+                    </form>
+                    {% endif %}
+                </div>
+                <span class="record-actions"><a href="{% url 'admin_module_edit' 'payments' record.pk %}">Review / edit payment</a></span>
+            </article>
+            {% empty %}<div class="empty-state">No payment records match this filter.</div>{% endfor %}
+        </div>
+        {% elif module_name == 'access-codes' %}
+        <div class="custom-record-list access-code-admin-list">
+            {% for record in records %}
+            <article class="custom-record">
+                <div>
+                    <strong>{{ record.document.title }}</strong>
+                    <small>Issued to {{ record.user.get_full_name|default:record.user.username }} · {{ record.code }}</small>
+                    <small>{% if record.max_downloads == 0 %}View-only code{% else %}Download code{% endif %} · {% if record.is_active %}Active{% else %}Revoked{% endif %}</small>
+                    {% if record.expires_at %}<small>Expires {{ record.expires_at|date:'d M Y, H:i' }}</small>{% else %}<small>No expiry configured</small>{% endif %}
+                </div>
+                <span class="record-actions">
+                    {% if record.is_active %}<form method="post">{% csrf_token %}<input type="hidden" name="access_code_id" value="{{ record.pk }}"><button class="btn-129 btn-sm" type="submit"><span>Send code to user dashboard</span></button></form>{% endif %}
+                    <a href="{% url 'admin_module_edit' 'access-codes' record.pk %}">Edit</a>
+                </span>
+            </article>
+            {% empty %}<div class="empty-state">No document access codes are available.</div>{% endfor %}
+        </div>
+        {% elif module_name == 'devices' or module_name == 'repairs' or module_name == 'digital-listings' %}
+        <div class="custom-record-list storefront-admin-list">
+            {% for record in records %}
+            <article class="custom-record">
+                <img class="storefront-admin-thumbnail" src="{{ record.display_image_url }}" alt="" loading="lazy">
+                <div class="storefront-admin-record-copy">
+                    <strong>{{ record.title }}</strong>
+                    <small>
+                        {% if module_name == 'devices' %}{{ record.get_machine_type_display }} · {{ record.get_condition_display }}{% if record.brand %} · {{ record.brand }}{% endif %}
+                        {% elif module_name == 'repairs' %}{{ record.get_repair_type_display }} · {{ record.device_types }}
+                        {% else %}{{ record.get_category_display }} · {{ record.get_listing_type_display }}{% endif %}
+                    </small>
+                    {% if module_name == 'repairs' %}<small>From KSh {{ record.starting_price|floatformat:2 }}</small>{% else %}<small>KSh {{ record.price|floatformat:2 }}</small>{% endif %}
+                    <small>{% if record.is_published %}Published{% else %}Unpublished{% endif %} · {% if module_name == 'devices' and record.is_sold %}Sold{% elif record.is_available %}Available{% else %}Unavailable{% endif %}{% if module_name != 'repairs' %} · {{ record.stock_quantity }} in stock{% endif %}</small>
+                </div>
+                {% if can_edit and record.pk %}<span class="record-actions">{% if module_name == 'devices' and not record.is_sold %}<form method="post" action="{% url 'admin_device_mark_sold' record.pk %}">{% csrf_token %}<button class="btn-129 btn-sm admin-action-danger" type="submit">Mark as sold</button></form>{% endif %}<a href="{% url 'admin_module_edit' module_name record.pk %}">Edit</a><a class="admin-action-danger" href="{% url 'admin_module_delete' module_name record.pk %}">Delete</a></span>{% endif %}
+            </article>
+            {% empty %}<div class="empty-state">No catalogue records are available in this section yet.</div>{% endfor %}
+        </div>
+        {% else %}
+        <div class="custom-record-list">{% for record in records %}<article class="custom-record"><div><strong>{% if record.username %}{{ record.username }}{% elif record.title %}{{ record.title }}{% elif record.subject %}{{ record.subject }}{% elif record.name %}{{ record.name }}{% elif record.company_name %}{{ record.company_name }}{% elif record.reference %}{{ record.reference }}{% elif record.key %}{{ record.key }}{% else %}Record {{ forloop.counter }}{% endif %}</strong>{% if record.ticket_reference %}<small>Ticket: {{ record.ticket_reference }}</small>{% elif record.reference %}<small>Ticket: {{ record.reference }}{% if record.get_category_display %} · {{ record.get_category_display }}{% endif %}</small>{% endif %}<small>{% if record.email %}{{ record.email }}{% elif record.status %}Status: {{ record.get_status_display|default:record.status }}{% elif record.role %}Role: {{ record.get_role_display }}{% elif record.provider %}Provider: {{ record.provider }}{% else %}Created: {{ record.created_at|date:'d M Y, H:i' }}{% endif %}</small></div>        {% if can_edit and record.pk %}<span class="record-actions"><a href="{% url 'admin_module_edit' module_name record.pk %}">Edit</a><a class="admin-action-danger" href="{% url 'admin_module_delete' module_name record.pk %}">Delete</a></span>{% else %}<span class="record-arrow">›</span>{% endif %}</article>{% empty %}<div class="empty-state">No records are available in this module yet.</div>{% endfor %}</div>
+        {% endif %}
+        {% if page_obj and page_obj.paginator.num_pages > 1 %}<nav class="admin-pagination" aria-label="Module pages">{% if page_obj.has_previous %}<a href="?q={{ query|urlencode }}&status={{ selected_status|urlencode }}&role={{ selected_role|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?q={{ query|urlencode }}&status={{ selected_status|urlencode }}&role={{ selected_role|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
+    </section>
+    {% include 'admin/_right_sidebar.html' %}
+</main>
+{% endblock %}

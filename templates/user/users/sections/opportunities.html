@@ -1,0 +1,46 @@
+<article class="user-panel user-panel-wide user-feature-panel" id="job-board">
+  <header class="user-panel-heading">
+    <div><span>Career marketplace</span><h2><i class="bi bi-search user-panel-icon" aria-hidden="true"></i>Browse opportunities</h2></div>
+    {% if can_post_jobs %}<a class="user-secondary" href="#hiring"><i class="bi bi-plus-circle" aria-hidden="true"></i> Post a job</a>{% endif %}
+  </header>
+  <div class="user-work-filters">
+    <a class="{% if not selected_work_category and show_all_jobs %}is-selected{% endif %}" href="{% url 'user_dashboard' %}?all=1#job-board">All approved work</a>
+    {% for category in work_categories %}
+    <a class="{% if selected_work_category.pk == category.pk %}is-selected{% endif %}" href="{% url 'user_dashboard' %}?category={{ category.pk }}#job-board">
+      <span>{{ category.icon }} {{ category.name }}</span><small>{{ category.approved_job_count }}</small>
+    </a>
+    {% endfor %}
+  </div>
+  <label class="user-work-search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <span class="visually-hidden">Search opportunities</span>
+    <input type="search" data-work-board-search placeholder="Search title, skills, location, or employer">
+  </label>
+  <span class="user-feature-count user-work-result-count" data-work-board-count>{{ work_opportunities|length }} {% if work_opportunities|length == 1 %}opportunity{% else %}opportunities{% endif %}</span>
+  <div class="user-opportunity-list">
+    {% for job in work_opportunities %}
+    <article class="user-opportunity" data-work-opportunity>
+      <div class="user-opportunity-meta"><span><i class="bi bi-tag" aria-hidden="true"></i> {{ job.category.name }}</span><span><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ job.get_workplace_display }}</span></div>
+      <h3>{{ job.title }}</h3>
+      <p>{{ job.description|linebreaksbr }}</p>
+      {% if job.skills %}<p class="user-opportunity-skills"><strong>Skills:</strong> {{ job.skills }}</p>{% endif %}
+      <div class="user-opportunity-footer"><span><i class="bi bi-building" aria-hidden="true"></i> {{ job.employer.company_name }}{% if job.location %} · {{ job.location }}{% endif %}</span><span>Posted {{ job.created_at|date:'M j, Y' }}</span></div>
+      {% if job.deadline %}<p class="user-opportunity-deadline"><i class="bi bi-clock" aria-hidden="true"></i> Apply by {{ job.deadline|date:'M j, Y' }}</p>{% endif %}
+      {% if can_apply_for_work %}
+        {% if job.pk in applied_job_ids %}
+        <div class="user-already-applied"><i class="bi bi-check-circle" aria-hidden="true"></i> You have already applied. Track your application above.</div>
+        {% else %}
+        <form method="post" action="{% url 'apply_for_job' job.pk %}" class="user-feature-form">
+          {% csrf_token %}
+          <label for="cover-note-{{ job.pk }}">Application note (optional)</label>
+          <textarea id="cover-note-{{ job.pk }}" name="cover_note" rows="3" maxlength="4000" placeholder="Briefly explain your relevant skills or experience"></textarea>
+          <button class="user-primary" type="submit"><i class="bi bi-send" aria-hidden="true"></i> Apply for this work</button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </article>
+    {% empty %}
+    <div class="user-empty">No approved opportunities match this view yet. Update your work areas or choose another field above.</div>
+    {% endfor %}
+  </div>
+</article>

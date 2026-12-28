@@ -1,0 +1,31 @@
+<nav class="main-nav" aria-label="Main navigation">
+  <div class="container-fluid px-4">
+    {% if navigation_links %}
+    <button class="main-nav-toggle" type="button" aria-controls="main-nav-panel" aria-expanded="false" aria-label="Open navigation" data-nav-toggle hidden>
+      <span class="main-nav-toggle-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Menu</span>
+    </button>
+    <div class="main-nav-content" id="main-nav-panel" data-nav-panel>
+      <div class="main-nav-links" aria-label="Primary navigation links">
+        {% for link in navigation_links %}
+          {% if link.kind == 'link' and link.label != 'Contact' %}
+            <a class="main-nav-link btn-65" href="{{ link.url }}">
+              <span class="liquid"></span><span class="button_text">{{ link.label }}</span>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="main-nav-contact" aria-label="Contact links">
+        {% for link in navigation_links %}
+          {% if link.kind != 'link' %}
+            <a class="main-nav-contact-link btn-65" href="{{ link.url }}"{% if link.kind == 'map' %} target="_blank" rel="noopener"{% endif %}>
+              {% if link.kind == 'phone' %}<i class="bi bi-telephone" aria-hidden="true"></i>{% elif link.kind == 'email' %}<i class="bi bi-envelope" aria-hidden="true"></i>{% elif link.kind == 'map' %}<i class="bi bi-geo-alt" aria-hidden="true"></i>{% endif %}
+              <span>{{ link.label }}</span>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</nav>

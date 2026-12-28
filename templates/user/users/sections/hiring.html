@@ -1,0 +1,59 @@
+<article class="user-panel user-panel-wide user-feature-panel" id="hiring" data-dashboard-group="hiring">
+  <header class="user-panel-heading">
+    <div><span>Employer workspace</span><h2>Organization and hiring</h2></div>
+    <a class="user-secondary" href="#job-board"><i class="bi bi-search" aria-hidden="true"></i> Browse work</a>
+  </header>
+  {% if not employer_profile.is_approved %}
+  <p class="user-review-note"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Your organization profile is awaiting administrator approval. Job posts remain under review until it is approved.</p>
+  {% endif %}
+  <div class="user-hiring-grid">
+    <section id="organization-profile">
+      <h3><i class="bi bi-building" aria-hidden="true"></i> Organization details</h3>
+      <form method="post" action="{% url 'client_job_dashboard' %}" class="user-feature-form work-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_employer_profile">
+        {{ employer_form.as_p }}
+        <button class="user-primary" type="submit">Save organization details</button>
+      </form>
+    </section>
+    <section id="post-opportunity">
+      <h3><i class="bi bi-briefcase" aria-hidden="true"></i> Post a computing job</h3>
+      <form method="post" action="{% url 'client_job_dashboard' %}" class="user-feature-form work-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="post_job">
+        {{ job_form.as_p }}
+        <button class="user-primary" type="submit">Submit for review</button>
+      </form>
+    </section>
+  </div>
+</article>
+
+<article class="user-panel user-feature-panel" id="my-opportunities" data-dashboard-group="hiring">
+  <header class="user-panel-heading">
+    <div><span>Account-owned posts</span><h2>My opportunities</h2></div>
+    <span class="user-feature-count">{{ own_jobs|length }} posts</span>
+  </header>
+  <div class="user-record-list">
+    {% for job in own_jobs %}
+    <article class="user-record">
+      <div><strong>{{ job.title }}</strong><small>{{ job.category.name }} · Posted {{ job.created_at|date:'M j, Y' }}</small></div>
+      <span class="user-status">{{ job.get_status_display }}</span>
+    </article>
+    {% empty %}<div class="user-empty">Your job posts will appear here after you submit one.</div>{% endfor %}
+  </div>
+</article>
+
+<article class="user-panel user-feature-panel" id="applicants" data-dashboard-group="hiring">
+  <header class="user-panel-heading">
+    <div><span>Applications for your posts</span><h2>Applicants</h2></div>
+    <span class="user-feature-count">{{ own_applications|length }} applicants</span>
+  </header>
+  <div class="user-record-list">
+    {% for application in own_applications %}
+    <article class="user-record">
+      <div><strong>{{ application.applicant.get_full_name|default:application.applicant.username }} · {{ application.job.title }}</strong><small>{{ application.cover_note|default:'No application note provided'|truncatewords:35 }}</small></div>
+      <span class="user-status">{{ application.get_status_display }}</span>
+    </article>
+    {% empty %}<div class="user-empty">Applications will appear here when someone applies to your approved job post.</div>{% endfor %}
+  </div>
+</article>

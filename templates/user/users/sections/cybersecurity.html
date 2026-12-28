@@ -1,0 +1,20 @@
+<article class="user-panel user-panel-wide user-feature-panel" id="cybersecurity" data-dashboard-group="cybersecurity">
+  <header class="user-panel-heading">
+    <div><span>Defensive security workspace</span><h2><i class="bi bi-shield-check user-panel-icon" aria-hidden="true"></i>Cyber Online workspace</h2></div>
+    <span class="user-feature-count">Professional workspace</span>
+  </header>
+  <p>Build a portfolio of defensive security work, keep your professional profile current, and apply for approved opportunities. Use only systems and authorized learning environments you own or have explicit permission to assess.</p>
+  <div class="user-cyber-focus-grid">
+    {% for area in cybersecurity_focus_areas %}
+    <article class="user-cyber-focus-card">
+      <h3>{{ area.title }}</h3>
+      <p>{{ area.description }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  <nav class="user-cyber-actions" aria-label="Cyber Online workspace actions">
+    <a class="user-secondary" href="#work-profile">Update work profile</a>
+    <a class="user-secondary" href="#portfolio">Manage private portfolio</a>
+    <a class="user-primary" href="#job-board">Browse approved opportunities</a>
+  </nav>
+</article>
