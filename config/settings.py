@@ -176,3 +176,50 @@ if os.environ.get("DATABASE_URL"):
         )
     }
 # END LSDT_RENDER_PRODUCTION
+
+# ==========================================
+# RENDER_DEPLOYMENT_CONFIG
+# ==========================================
+
+import os
+import dj_database_url
+
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
+
+SECRET_KEY = os.environ.get("SECRET_KEY", SECRET_KEY)
+
+ALLOWED_HOSTS = list(set(
+    list(ALLOWED_HOSTS) +
+    ["localhost", "127.0.0.1", ".onrender.com"]
+))
+
+render_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if render_hostname:
+    ALLOWED_HOSTS.append(render_hostname)
+
+CSRF_TRUSTED_ORIGINS = list(set(
+    list(globals().get("CSRF_TRUSTED_ORIGINS", [])) +
+    (["https://" + render_hostname] if render_hostname else [])
+))
+
+if os.environ.get("DATABASE_URL"):
+    DATABASES = {
+        "default": dj_database_url.config(
+            default=os.environ["DATABASE_URL"],
+            conn_max_age=600,
+            ssl_require=True
+        )
+    }
+
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
