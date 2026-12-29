@@ -6,12 +6,26 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'dev-only-change-this-in-production')
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in {'1', 'true', 'yes'}
+IS_RENDER = bool(
+    os.environ.get('RENDER')
+    or os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+)
+DEBUG = os.environ.get(
+    'DJANGO_DEBUG',
+    'False' if IS_RENDER else 'True',
+).lower() in {'1', 'true', 'yes'}
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
     if host.strip()
 ]
+if IS_RENDER:
+    for render_host in (
+        os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip(),
+        '.onrender.com',
+    ):
+        if render_host and render_host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(render_host)
 if DEBUG:
     local_hosts = {'127.0.0.1', 'localhost', '[::1]'}
     configured_hosts = {host.lower() for host in ALLOWED_HOSTS}
@@ -21,7 +35,11 @@ if DEBUG:
         )
 if not DEBUG and SECRET_KEY == 'dev-only-change-this-in-production':
     raise ImproperlyConfigured('DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is false.')
-if not DEBUG and not os.environ.get('DJANGO_ALLOWED_HOSTS', '').strip():
+if (
+    not DEBUG
+    and not IS_RENDER
+    and not os.environ.get('DJANGO_ALLOWED_HOSTS', '').strip()
+):
     raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS must be set when DJANGO_DEBUG is false.')
 
 INSTALLED_APPS = [

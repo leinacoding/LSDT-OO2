@@ -8,7 +8,7 @@
     healthCheckPath: /
     envVars:
       - key: PYTHON_VERSION
-        value: 3.13.0
+        value: 3.13.10
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: DJANGO_DEBUG
