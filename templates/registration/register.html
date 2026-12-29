@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Create account | LSDT{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=20261223-password-policy">{% endblock %}
+{% block content %}
+<main class="auth-shell auth-register-shell">
+  <section class="auth-register-card" aria-labelledby="registration-title">
+    <header class="auth-register-heading">
+      <a class="auth-brand" href="{% url 'home' %}" aria-label="LSDT home">
+        <span class="auth-brand-mark" aria-hidden="true">L</span>
+        <span><strong>LSDT</strong><small>Digital Studio</small></span>
+      </a>
+      <span class="auth-status"><i class="bi bi-person-plus" aria-hidden="true"></i> New account</span>
+    </header>
+
+    <div class="auth-panel-heading">
+      <span class="auth-overline">Create your account</span>
+      <h1 id="registration-title">Join LSDT</h1>
+      <p>All fields are required to create your account.</p>
+    </div>
+
+    <form method="post" class="auth-form auth-register-form" novalidate>
+      {% csrf_token %}
+      {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+      {% if form.non_field_errors %}<div class="auth-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+
+      <div class="auth-register-row">
+        <div class="auth-field">
+          <label for="id_first_name">First name</label>
+          <input id="id_first_name" name="first_name" type="text" value="{{ form.first_name.value|default:'' }}" maxlength="150" autocomplete="given-name" required>
+          {% for error in form.first_name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="auth-field">
+          <label for="id_last_name">Last name</label>
+          <input id="id_last_name" name="last_name" type="text" value="{{ form.last_name.value|default:'' }}" maxlength="150" autocomplete="family-name" required>
+          {% for error in form.last_name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+      </div>
+
+      <div class="auth-register-row auth-register-row--three">
+        <div class="auth-field">
+          <label for="id_username">Username</label>
+          <input id="id_username" name="username" type="text" value="{{ form.username.value|default:'' }}" minlength="4" maxlength="150" pattern="[A-Za-z]+" title="Use letters only." autocomplete="username" autocapitalize="none" required>
+          {% for error in form.username.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="auth-field">
+          <label for="id_country_code">Country</label>
+          <select id="id_country_code" name="country_code" autocomplete="country" required>
+            {% for country in form.country_options %}
+              <option value="{{ country.code }}" data-dial-code="+{{ country.dial_code }}"{% if form.country_code.value|default:'KE' == country.code %} selected{% endif %}>{{ country.code }} (+{{ country.dial_code }})</option>
+            {% endfor %}
+          </select>
+          {% for error in form.country_code.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="auth-field">
+          <label for="id_phone_number">Phone number</label>
+          <div class="phone-input">
+            <span class="phone-prefix" id="phone-prefix" aria-hidden="true">+254</span>
+            <input id="id_phone_number" name="phone_number" type="tel" value="{{ form.phone_number.value|default:'' }}" maxlength="30" inputmode="tel" autocomplete="tel-national" placeholder="700000000" required>
+          </div>
+          {% for error in form.phone_number.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="id_email">Email for recovery</label>
+        <input id="id_email" name="email" type="email" value="{{ form.email.value|default:'' }}" maxlength="254" autocomplete="email" required>
+        {% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+
+      <div class="auth-register-row">
+        <div class="auth-field">
+          <label for="id_password1">Password</label>
+          <div class="auth-password-wrap">
+            <input id="id_password1" name="password1" type="password" minlength="8" maxlength="128" autocomplete="new-password" required aria-describedby="password-policy">
+            <button type="button" class="auth-password-toggle" data-password-toggle="id_password1" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <small class="auth-password-policy" id="password-policy">Use at least 8 characters. Common passwords are not accepted; administrator accounts require 12.</small>
+          {% for error in form.password1.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="auth-field">
+          <label for="id_password2">Confirm password</label>
+          <input id="id_password2" name="password2" type="password" minlength="8" maxlength="128" autocomplete="new-password" required aria-describedby="password-match">
+          <small class="auth-password-match" id="password-match" aria-live="polite" hidden></small>
+          {% for error in form.password2.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="id_role">Account type</label>
+        <select id="id_role" name="role" required>
+          {% for value, label in form.fields.role.choices %}
+            <option value="{{ value }}"{% if form.role.value == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        {% for error in form.role.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+
+      <button class="auth-submit" type="submit"><span data-submit-label data-pending-label="Creating account...">Create account</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
+      <div class="auth-signup">
+        <span>Already registered?</span>
+        <a href="{% url 'login' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}">Sign in</a>
+      </div>
+    </form>
+  </section>
+</main>
+{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/auth.js' %}?v=20261223-password-policy" defer></script>{% endblock %}

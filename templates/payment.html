@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Payment | LSDT{% endblock %}
+{% block body_class %}{% if portal_is_admin %} admin-shell{% endif %}{% endblock %}
+{% block extra_head %}{% if portal_is_admin %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"><link rel="stylesheet" href="{% static 'css/admin.css' %}?v=20261227-admin-button-system">{% endif %}{% endblock %}
+{% block content %}
+{% if portal_is_admin %}
+<main class="custom-admin-page payment-admin-page">
+  {% include 'admin/_sidebar.html' with active_module='payments' %}
+  <section class="custom-admin-content">
+{% else %}
+<main class="inner-page dashboard-shell dashboard-layout dashboard-role-{{ profile.role|default:'member' }} payment-dashboard">
+  {% include 'includes/dashboard_sidebar.html' %}
+  <div class="dashboard-main" id="overview">
+{% endif %}
+    <div class="eyebrow">Secure delivery / payment</div>
+    <h1>{% if proposal %}Pay for ticket {{ proposal.ticket_reference }}{% else %}Request access to {{ payment_subject }}{% endif %}</h1>
+    <p class="page-lead">Choose the available payment method. Paid downloads stay locked until the payment is verified by the server.</p>
+    
+    <div class="payment-box">
+      <span>Total</span>
+      <strong>KES {{ payment_amount }}</strong>
+      {% if payment and payment.mpesa_request_started_at and payment.status == 'pending' %}
+      <p>Your M-Pesa checkout is pending. {% if payment.checkout_request_id %}Checkout reference: {{ payment.reference }}.{% else %}The checkout response was not confirmed; contact support before retrying.{% endif %}</p>
+      {% elif proposal and payment.status == 'pending' %}
+      <p>Your payment request {{ payment.reference }} is awaiting administrator verification. Do not submit a duplicate payment.</p>
+      {% else %}
+      <form method="post">
+        {% csrf_token %}
+        {% if mpesa_enabled %}
+        <label for="payment-method">Payment method</label>
+        <select id="payment-method" name="payment_method">
+          <option value="manual">Manual payment confirmation</option>
+          <option value="mpesa">M-Pesa STK Push</option>
+        </select>
+        <label for="mpesa-phone-number">M-Pesa phone number</label>
+        <input id="mpesa-phone-number" name="mpesa_phone_number" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="{% if payment.mpesa_phone_number %}{{ payment.mpesa_phone_number }}{% else %}{{ profile.phone_number|default:'' }}{% endif %}" placeholder="07XXXXXXXX or +2547XXXXXXXX">
+        <p class="form-help">A payment prompt will be sent to this number. The transaction remains pending until Safaricom confirms the amount and checkout.</p>
+        {% else %}
+        <input type="hidden" name="payment_method" value="manual">
+        <p>No live payment provider is configured. Manual payment requests require administrator verification.</p>
+        {% endif %}
+        <label for="code-delivery-channel">Where should the administrator send your access code?</label>
+        <select id="code-delivery-channel" name="code_delivery_channel" required>
+          {% for value, label in code_delivery_channels %}
+            <option value="{{ value }}"{% if payment.code_delivery_channel == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <p class="form-help">Email uses your account email ({{ request.user.email|default:'none set' }}); SMS and WhatsApp use your account phone ({{ profile.phone_number|default:'none set' }}).</p>
+        <label for="code-delivery-target">Facebook Messenger / other contact (optional)</label>
+        <input id="code-delivery-target" name="code_delivery_target" type="text" maxlength="255" value="{% if payment %}{{ payment.code_delivery_target }}{% endif %}" placeholder="Enter a profile name or contact detail">
+        <button class="btn btn-accent w-100" type="submit">Continue with selected payment method</button>
+      </form>
+      {% endif %}
+    </div>
+{% if portal_is_admin %}
+  </section>
+</main>
+{% else %}
+  </div>
+</main>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Username recovery | LSDT{% endblock %}
+{% block content %}
+<main class="inner-page narrow auth-page auth-simple-page">
+  <div class="eyebrow">Account recovery</div>
+  <h1>Check your email.</h1>
+  <p class="page-lead">If an account uses that email address, its username has been sent securely.</p>
+  <a class="btn btn-dark" href="{% url 'login' %}">Return to sign in</a>
+</main>
+{% endblock %}

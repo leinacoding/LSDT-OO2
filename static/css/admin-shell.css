@@ -1,0 +1,133 @@
+:root {
+  --admin-bg: #f3f5f7;
+  --admin-panel: #fff;
+  --admin-ink: #17211b;
+  --admin-muted: #69766f;
+  --admin-line: #dde5e0;
+  --admin-primary: #173f35;
+  --admin-accent: #d4ef71;
+  --admin-shadow: 0 16px 40px rgba(27,49,39,.08);
+}
+* { box-sizing: border-box; }
+body.admin-shell { margin:0; background:var(--admin-bg); color:var(--admin-ink); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
+body.admin-shell h1,body.admin-shell h2,body.admin-shell h3,body.admin-shell h4,body.admin-shell strong { font-family:"Space Grotesk",Inter,sans-serif; }
+.admin-sidebar-shell { position:sticky; z-index:30; top:0; display:flex; flex-direction:column; height:100vh; overflow:hidden; padding:18px 12px 12px; background:radial-gradient(circle at 15% 0%,rgba(212,239,113,.12),transparent 24%),linear-gradient(160deg,#15372f,#102720); color:#fff; border-right:1px solid rgba(255,255,255,.08); }
+.sidebar-header { padding:4px 8px 15px; }
+.logo-area { display:flex; align-items:center; gap:11px; }
+.logo-icon { display:grid; width:42px; height:42px; place-items:center; border-radius:12px; background:var(--admin-accent); color:#18372e; font:800 19px "Space Grotesk",sans-serif; box-shadow:0 9px 24px rgba(212,239,113,.16); }
+.logo-text h2 { margin:0; font-size:17px; }
+.logo-text span { display:block; margin-top:2px; color:#b8cbc3; font-size:10px; text-transform:uppercase; letter-spacing:.14em; }
+.nav-links { min-height:0; flex:1; overflow-y:auto; padding:4px 2px; scrollbar-width:thin; scrollbar-color:#46695d transparent; }
+.nav-section { margin:8px 0; }
+.nav-section-title { padding:7px 10px 5px; color:#91a99f; font-size:9px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.nav-item { display:flex; align-items:center; gap:10px; min-height:40px; width:100%; margin:2px 0; padding:8px 10px; border:0; border-radius:9px; background:transparent; color:#dce8e2; font-size:12px; font-weight:650; text-decoration:none; transition:.16s ease; }
+.nav-item i { width:18px; color:#9eb5aa; text-align:center; }
+.nav-item:hover { background:rgba(255,255,255,.07); color:#fff; transform:translateX(2px); }
+.nav-item.active { background:linear-gradient(90deg,rgba(212,239,113,.18),rgba(212,239,113,.08)); color:#eff7c9; box-shadow:inset 3px 0 0 var(--admin-accent); }
+.nav-item.active i { color:var(--admin-accent); }
+.nav-item-button { cursor:pointer; }
+.nav-divider { height:1px; margin:10px 8px; background:rgba(255,255,255,.08); }
+.sidebar-signout-form { margin:0; }
+.sidebar-footer { display:flex; align-items:center; gap:9px; margin-top:8px; padding:10px 8px 2px; border-top:1px solid rgba(255,255,255,.08); }
+.avatar-sm { display:grid; width:34px; height:34px; place-items:center; flex:0 0 34px; border-radius:50%; background:#d9edec; color:#17372f; font-size:10px; font-weight:800; }
+.user-meta { min-width:0; flex:1; }
+.user-meta .name { overflow:hidden; color:#fff; font-size:11px; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+.user-meta .role { margin-top:3px; color:#9fb4aa; font-size:9px; }
+.nav-profile-caret { color:#91a99f; font-size:9px; }
+.admin-sidebar-backdrop { display:none; }
+.admin-mobile-toggle { display:none; }
+.admin-right-shortcuts { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.admin-right-shortcuts .admin-right-link { display:flex; min-height:52px; align-items:flex-start; flex-direction:column; justify-content:center; gap:5px; padding:8px; border:1px solid #edf1ee; border-radius:8px; color:var(--admin-ink); font-size:10px; font-weight:700; text-decoration:none; }
+.admin-right-shortcuts .admin-right-link i { width:16px; color:#78907e; }
+.admin-right-shortcuts .admin-right-link:hover { border-color:#b8cbbf; background:#f7faf7; }
+.admin-right-today>div,.admin-right-system>div,.admin-right-approvals>div { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid #edf1ee; color:var(--admin-muted); font-size:9px; }
+.admin-right-today>div>span,.admin-right-system>div>span { display:flex; align-items:center; gap:6px; }
+.admin-right-today>div i,.admin-right-system>div i { width:12px; color:#78907e; text-align:center; }
+.admin-right-today strong,.admin-right-system strong,.admin-right-approvals>div>strong { display:grid; min-width:25px; height:25px; place-items:center; border-radius:50%; background:#edf3df; color:#597048; font-size:9px; }
+.admin-right-system>p { margin:8px 0 0; padding-top:8px; border-top:1px solid #edf1ee; color:var(--admin-muted); font-size:9px; line-height:1.5; }
+.admin-flash { position:fixed; z-index:100; right:20px; top:18px; display:grid; gap:8px; max-width:380px; }
+.admin-flash-message { padding:12px 16px; border:1px solid #cfe0d5; border-radius:10px; background:#fff; box-shadow:var(--admin-shadow); color:var(--admin-ink); font-size:12px; }
+@media(max-width:760px){.admin-sidebar-shell{position:fixed;left:0;transform:translateX(-102%);width:min(290px,86vw);transition:transform .22s ease}.admin-sidebar-shell.is-open{transform:translateX(0)}.admin-sidebar-backdrop:not([hidden]){position:fixed;z-index:29;inset:0;display:block;width:100%;height:100%;border:0;background:rgba(11,28,22,.52)}body.admin-nav-open{overflow:hidden}.admin-mobile-toggle{display:inline-flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--admin-line);border-radius:8px;background:#fff;color:var(--admin-ink)}.admin-right-shortcuts{grid-template-columns:1fr}}
+
+.admin-shell :is(a,button,input[type="submit"],input[type="button"]):focus-visible {
+  outline: 3px solid #173f35;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(212,239,113,.38);
+}
+.admin-shell .admin-sidebar-shell :is(a,button):focus-visible {
+  outline-color: var(--admin-accent);
+  box-shadow: 0 0 0 4px rgba(212,239,113,.2);
+}
+.admin-shell :is(.btn-129,.record-actions a,.record-actions button,.category-toggle,.custom-admin-content button:not(.admin-mobile-toggle)) {
+  min-height: 40px;
+  padding: 9px 13px;
+  border: 1px solid #b9cbc1;
+  border-radius: 9px;
+  background: #fff;
+  color: #29483d;
+  font: 700 12px/1.2 Inter,sans-serif;
+  text-decoration: none;
+  box-shadow: 0 2px 5px rgba(23,63,53,.06);
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+  cursor: pointer;
+}
+.admin-shell :is(.btn-129,.record-actions a,.record-actions button,.category-toggle,.custom-admin-content button:not(.admin-mobile-toggle)):hover {
+  border-color: #527a68;
+  background: #f3f8f4;
+  color: #173f35;
+  box-shadow: 0 5px 13px rgba(23,63,53,.1);
+}
+.admin-shell :is(.btn-129,.record-actions a,.record-actions button,.category-toggle,.custom-admin-content button:not(.admin-mobile-toggle)):active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 3px rgba(23,63,53,.08);
+}
+.admin-shell .btn-129.btn-sm,
+.admin-shell .record-actions a,
+.admin-shell .record-actions button {
+  min-height: 38px;
+  padding: 8px 11px;
+  font-size: 11px;
+}
+.admin-shell .custom-admin-content :is(a.admin-action-primary,button.admin-action-primary),
+.admin-shell .lsdt-admin-welcome a {
+  border-color: #173f35;
+  background: #173f35;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(23,63,53,.16);
+}
+.admin-shell .custom-admin-content :is(a.admin-action-primary,button.admin-action-primary):hover,
+.admin-shell .lsdt-admin-welcome a:hover {
+  border-color: #102c25;
+  background: #102c25;
+  color: #fff;
+}
+.admin-shell .custom-admin-content :is(a.admin-action-danger,button.admin-action-danger),
+.admin-shell .custom-admin-content .record-actions a[href*="/delete/"],
+.admin-shell .custom-admin-content .admin-delete-box button {
+  border-color: #dfb4aa;
+  background: #fff7f4;
+  color: #9a4032;
+}
+.admin-shell .custom-admin-content :is(a.admin-action-danger,button.admin-action-danger):hover,
+.admin-shell .custom-admin-content .record-actions a[href*="/delete/"]:hover,
+.admin-shell .custom-admin-content .admin-delete-box button:hover {
+  border-color: #a94334;
+  background: #fbe8e2;
+  color: #7f2e23;
+}
+.admin-shell .btn-129:disabled,
+.admin-shell button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+  box-shadow: none;
+}
+.admin-shell .admin-mobile-toggle,
+.admin-shell .btn-icon {
+  min-height: 42px;
+  border-radius: 10px;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.admin-shell .btn-icon:hover {
+  background: #f3f8f4;
+  box-shadow: 0 4px 12px rgba(23,63,53,.1);
+}

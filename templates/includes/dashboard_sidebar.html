@@ -1,0 +1,86 @@
+<aside class="dashboard-sidebar" aria-label="Dashboard navigation">
+  <a class="dashboard-sidebar-brand" href="{% url 'user_dashboard' %}#user-overview" aria-label="LSDT user dashboard"><span class="dashboard-sidebar-mark">L</span><div><strong>LSDT PORTAL</strong><small>USER DASHBOARD</small></div></a>
+  <button class="dashboard-sidebar-toggle" type="button" aria-controls="user-dashboard-nav" aria-expanded="false" aria-label="Open dashboard navigation" data-dashboard-nav-toggle hidden>
+    <span><i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard menu</span><i class="bi bi-chevron-down" aria-hidden="true"></i>
+  </button>
+  <nav class="dashboard-sidebar-nav" id="user-dashboard-nav" aria-label="Dashboard sections" data-dashboard-nav>
+    <div class="dashboard-nav-group">
+      <span class="dashboard-nav-group-title">Dashboard</span>
+      <a class="{% if not dashboard_active_section %}is-active{% endif %}"{% if not dashboard_active_section %} aria-current="location"{% endif %} href="{% url 'user_dashboard' %}#user-overview"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard</a>
+      {% if profile.role == 'employment' and dashboard_active_section == 'work-profile' %}
+      <button class="dashboard-nav-services" type="button" data-work-services-open aria-haspopup="dialog" aria-controls="work-services-dialog"><i class="bi bi-grid" aria-hidden="true"></i> Browse services</button>
+      {% else %}
+      <a href="{% url 'user_dashboard' %}#user-requests"><i class="bi bi-grid" aria-hidden="true"></i> Services &amp; requests</a>
+      {% endif %}
+    </div>
+    {% if profile.role != 'freelancer' and profile.role != 'employment' and profile.role != 'student' and profile.role != 'cybersecurity' %}
+    <div class="dashboard-nav-group">
+      <span class="dashboard-nav-group-title">My activity</span>
+      <a href="{% url 'user_dashboard' %}#user-requests"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> Bookings &amp; tickets</a>
+    </div>
+    {% endif %}
+    {% if profile.role == 'freelancer' or profile.role == 'employment' or profile.role == 'student' or profile.role == 'cybersecurity' %}
+    <div class="dashboard-nav-group">
+      <span class="dashboard-nav-group-title">Find work</span>
+      {% if profile.role == 'cybersecurity' %}<a href="{% url 'user_dashboard' %}#cybersecurity"><i class="bi bi-shield-check" aria-hidden="true"></i> Cyber Online workspace</a>{% endif %}
+      <a href="{% url 'user_dashboard' %}#job-board"><i class="bi bi-search" aria-hidden="true"></i> Browse opportunities</a>
+      <a href="{% url 'user_dashboard' %}#work-profile"><i class="bi bi-person-workspace" aria-hidden="true"></i> Work profile</a>
+      <a href="{% url 'user_dashboard' %}#portfolio"><i class="bi bi-folder2" aria-hidden="true"></i> My private folder</a>
+      <a href="{% url 'user_dashboard' %}#applications"><i class="bi bi-send-check" aria-hidden="true"></i> Applications</a>
+      {% if profile.role == 'employment' and dashboard_active_section == 'work-profile' %}
+      <a href="{% url 'user_dashboard' %}#user-files"><i class="bi bi-file-earmark-lock" aria-hidden="true"></i> My files</a>
+      <a href="{% url 'user_dashboard' %}#user-payments"><i class="bi bi-download" aria-hidden="true"></i> Project downloads</a>
+      <a href="{% url 'user_dashboard' %}#user-payments"><i class="bi bi-credit-card" aria-hidden="true"></i> Payments</a>
+      <a href="{% url 'user_dashboard' %}#user-requests"><i class="bi bi-chat-square-text" aria-hidden="true"></i> Requests to admin</a>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if profile.role == 'client' or profile.role == 'advertiser' %}
+    <div class="dashboard-nav-group">
+      <span class="dashboard-nav-group-title">Hiring</span>
+      <a href="{% url 'user_dashboard' %}#hiring"><i class="bi bi-briefcase" aria-hidden="true"></i> Manage opportunities</a>
+      <a href="{% url 'user_dashboard' %}#my-opportunities"><i class="bi bi-card-list" aria-hidden="true"></i> My opportunities</a>
+      <a href="{% url 'user_dashboard' %}#applicants"><i class="bi bi-people" aria-hidden="true"></i> Applicants</a>
+    </div>
+    {% endif %}
+    {% if profile.role == 'developer' or profile.role == 'designer' or profile.role == 'manager' or profile.role == 'staff' or profile.role == 'instructor' or profile.role == 'support' or profile.role == 'assistant_admin' %}
+    <div class="dashboard-nav-group">
+      <span class="dashboard-nav-group-title">My workspace</span>
+      <a href="{% url 'user_dashboard' %}#user-requests"><i class="bi bi-folder2-open" aria-hidden="true"></i> Records &amp; updates</a>
+    </div>
+    {% endif %}
+    <div class="dashboard-nav-group">
+      <span class="dashboard-nav-group-title">Account</span>
+      {% if profile.role != 'owner' and profile.role != 'super_admin' and profile.role != 'assistant_admin' %}
+      <a href="{% url 'user_dashboard' %}#campaigns"><i class="bi bi-megaphone" aria-hidden="true"></i> Advertisement campaigns</a>
+      {% endif %}
+      {% if profile.role != 'owner' and profile.role != 'super_admin' and profile.role != 'assistant_admin' %}
+      <a href="{% url 'user_dashboard' %}#user-commissions"><i class="bi bi-people" aria-hidden="true"></i> Referrals &amp; commissions</a>
+      {% endif %}
+      <a href="{% url 'user_dashboard' %}#user-notifications"><i class="bi bi-bell" aria-hidden="true"></i> Notifications</a>
+      <button class="dashboard-nav-support" type="button" data-office-message-open aria-haspopup="dialog" aria-controls="dashboard-office-message"><i class="bi bi-life-preserver" aria-hidden="true"></i> Message support</button>
+    </div>
+  </nav>
+  <div class="dashboard-sidebar-footer">
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button>
+    </form>
+  </div>
+</aside>
+<dialog class="dashboard-message-dialog" id="dashboard-office-message" aria-labelledby="dashboard-office-message-title">
+  <div class="dashboard-message-card">
+    <form method="dialog" class="dashboard-message-close-form"><button class="dashboard-message-close" type="submit" aria-label="Close message dialog">×</button></form>
+    <span class="section-kicker">Private message</span>
+    <h2 id="dashboard-office-message-title">Leave a message to our office</h2>
+    <p>{{ portal_dashboard_message_prompt|default:'Send a message to the administrator about your account, a project, or a request.'|linebreaksbr }}</p>
+    <form method="post" action="{% url 'submit_dashboard_message' %}" class="dashboard-message-form">
+      {% csrf_token %}
+      <label for="dashboard-message-subject">Subject (optional)</label>
+      <input id="dashboard-message-subject" name="subject" type="text" maxlength="180" placeholder="How can we help?">
+      <label for="dashboard-message-description">Your message</label>
+      <textarea id="dashboard-message-description" name="description" rows="5" maxlength="4000" required placeholder="Write your message here..."></textarea>
+      <button class="btn btn-dark" type="submit">Send message to admin</button>
+    </form>
+  </div>
+</dialog>

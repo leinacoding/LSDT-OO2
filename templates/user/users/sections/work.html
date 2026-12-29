@@ -1,0 +1,49 @@
+<article class="user-panel user-panel-wide user-feature-panel" id="work-profile">
+  <header class="user-panel-heading">
+    <div><span>Career workspace</span><h2><i class="bi bi-person-workspace user-panel-icon" aria-hidden="true"></i>My work profile</h2></div>
+    <span class="user-feature-count">{{ profile_setup_count }} of 3 profile details</span>
+  </header>
+  <p>Keep your skills and work areas up to date so you can find relevant opportunities.</p>
+  <form method="post" action="{% url 'work_dashboard' %}" class="user-feature-form work-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save_work_profile">
+    {{ profile_form.as_p }}
+    <button class="user-primary" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> Save work profile</button>
+  </form>
+</article>
+
+<article class="user-panel user-feature-panel" id="portfolio">
+  <header class="user-panel-heading">
+    <div><span>Your private work samples</span><h2><i class="bi bi-folder2 user-panel-icon" aria-hidden="true"></i>Portfolio</h2></div>
+    <span class="user-feature-count">{{ portfolio_count }} samples</span>
+  </header>
+  <form method="post" action="{% url 'work_dashboard' %}" enctype="multipart/form-data" class="user-feature-form work-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_portfolio_item">
+    {{ portfolio_form.as_p }}
+    <button class="user-primary" type="submit"><i class="bi bi-plus-circle" aria-hidden="true"></i> Add sample</button>
+  </form>
+  <div class="user-record-list">
+    {% for item in portfolio_items %}
+    <article class="user-record">
+      <div><strong>{{ item.title }}</strong><small>{{ item.description|default:'Portfolio example'|truncatewords:24 }}</small></div>
+      {% if item.file %}<a href="{% url 'portfolio_download' item.pk %}">Download</a>{% endif %}
+    </article>
+    {% empty %}<div class="user-empty">Your private portfolio is empty. Add a sample when you are ready.</div>{% endfor %}
+  </div>
+</article>
+
+<article class="user-panel user-feature-panel" id="applications">
+  <header class="user-panel-heading">
+    <div><span>Your job search</span><h2><i class="bi bi-send-check user-panel-icon" aria-hidden="true"></i>Applications</h2></div>
+    <span class="user-feature-count">{{ applications|length }} applications</span>
+  </header>
+  <div class="user-record-list">
+    {% for application in applications %}
+    <article class="user-record">
+      <div><strong>{{ application.job.title }}</strong><small>{{ application.job.employer.company_name }} · Applied {{ application.created_at|date:'M j, Y' }}</small></div>
+      <span class="user-status">{{ application.get_status_display }}</span>
+    </article>
+    {% empty %}<div class="user-empty">No applications yet. Browse opportunities below to find your next role.</div>{% endfor %}
+  </div>
+</article>

@@ -1,0 +1,46 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{% block title %}LSDT Portal{% endblock %}</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261223-google-fonts">
+	<link rel="stylesheet" href="{% static 'css/app-ui.css' %}?v=20261222-center-only">
+	<link rel="stylesheet" href="{% static 'css/branding.css' %}?v=20261221-logo">
+	<link rel="stylesheet" href="{% static 'css/navbar.css' %}?v=20261223-inter">
+	<link rel="stylesheet" href="{% static 'css/user-dashboard.css' %}?v=20261224-user-quick-actions">
+	<link rel="stylesheet" href="{% static 'css/dashboard-motion.css' %}?v=20261202">
+	<link rel="stylesheet" href="{% static 'css/boundaries.css' %}?v=20261223-dashboard-message">
+	{% block extra_head %}{% endblock %}
+	<link rel="stylesheet" href="{% static 'css/portal-redesign.css' %}?v=20261225-dashboard-actions">
+	<link rel="stylesheet" href="{% static 'css/dashboard-reference.css' %}?v=20261225-dashboard-actions">
+	<link rel="stylesheet" href="{% static 'css/lsdt-dashboard-refresh.css' %}?v=20261225-zip-reference">
+	<link rel="stylesheet" href="{% static 'css/lsdt-dashboard-reference.css' %}?v=20261225-compact-user-pages">
+	<link rel="stylesheet" href="{% static 'css/user-dashboard-modern.css' %}?v=20261226-professional-ui-v2">
+	<link rel="stylesheet" href="{% static 'css/dashboard-bootstrap.css' %}?v=20261226-workspace-navigation">
+	<link rel="stylesheet" href="{% static 'css/public-shell.css' %}?v=20261228-sold-device-card">
+	{% block page_styles %}{% endblock %}
+</head>
+<body class="app-shell{% block body_class %}{% endblock %} theme-header-{{ style_preferences.header|default:'theme-1' }} theme-banner-{{ style_preferences.banner|default:'theme-1' }} theme-nav-{{ style_preferences.nav_bar|default:'theme-1' }} theme-left-{{ style_preferences.left_sidebar|default:'theme-1' }} theme-center-{{ style_preferences.center_content|default:'theme-1' }} theme-right-{{ style_preferences.right_sidebar|default:'theme-1' }} theme-footer-{{ style_preferences.footer|default:'theme-1' }}">
+	{% if not profile %}
+	{% with site_header=header_section|default:portal_header_section %}
+	{% if site_header.content %}{{ site_header.content|safe }}{% else %}{% include 'includes/header.html' %}{% endif %}
+	{% endwith %}
+	{% endif %}
+	{% if messages %}<div class="container-fluid px-4 pt-3">{% for message in messages %}<div class="alert alert-{{ message.tags }} py-2">{{ message }}</div>{% endfor %}</div>{% endif %}
+	{% block content %}{% endblock %}
+	{% if not user.is_authenticated or portal_is_admin %}{% include 'includes/footer.html' %}{% endif %}
+	<script src="{% static 'js/portal.js' %}?v=20261228-service-area-controls" defer></script>
+	<script src="{% static 'js/user-dashboard.js' %}?v=20261227-member-section-selection" defer></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" defer></script>
+	<script src="{% static 'js/dashboard-bootstrap.js' %}?v=20261226-workspace-navigation" defer></script>
+	<script src="{% static 'js/public-shell.js' %}?v=20261226-center-selection" defer></script>
+	{% block extra_scripts %}{% endblock %}
+</body>
+</html>

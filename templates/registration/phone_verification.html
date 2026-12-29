@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Verify your phone | LSDT{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=20261228-registration-otp">
+{% endblock %}
+{% block content %}
+<main class="auth-shell registration-result-shell" aria-labelledby="registration-otp-title">
+  <section class="registration-result-card registration-otp-card">
+    <div class="registration-result-heading">
+      <span class="registration-result-icon" aria-hidden="true"><i class="bi bi-phone"></i></span>
+      <span class="registration-result-eyebrow"><i class="bi bi-shield-check" aria-hidden="true"></i> Verify your phone</span>
+    </div>
+    <h1 id="registration-otp-title">Enter your 4-digit code.</h1>
+    <p class="registration-result-lead">
+      We sent a verification code to the phone number ending in <strong>{{ phone_last_four }}</strong>.
+      It expires in 10 minutes. Phone verification is required before administrator review.
+    </p>
+
+    {% if not code_sent %}
+      <p class="registration-otp-notice" role="status">No active code is available. Request a new code to continue.</p>
+    {% endif %}
+
+    <form method="post" class="registration-otp-form" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      <label for="id_code">Verification code</label>
+      <div class="otp" data-bs-otp>
+        {{ form.code }}
+      </div>
+      <small id="registration-otp-help" class="registration-otp-help">Enter all four digits. Do not share this code with anyone.</small>
+      {% for error in form.code.errors %}<small class="field-error" role="alert">{{ error }}</small>{% endfor %}
+      <button class="registration-result-primary registration-otp-submit" type="submit" {% if not code_sent %}disabled{% endif %}>
+        Verify phone <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </button>
+    </form>
+
+    <div class="registration-otp-resend">
+      <span>Didn't receive the message?</span>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="resend">
+        <button
+          class="registration-otp-resend-button"
+          type="submit"
+          data-registration-resend
+          data-resend-seconds="{{ resend_seconds }}"
+          {% if resend_seconds %}disabled{% endif %}
+        >{% if resend_seconds %}Resend in {{ resend_seconds }}s{% else %}Resend code{% endif %}</button>
+      </form>
+    </div>
+
+    <p class="registration-otp-account">Account: <strong>{{ username }}</strong></p>
+    <a class="registration-result-home" href="{% url 'home' %}">Return to home</a>
+  </section>
+</main>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% static 'js/auth.js' %}?v=20261228-registration-otp" defer></script>
+{% endblock %}

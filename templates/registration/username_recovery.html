@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Recover username | LSDT{% endblock %}
+{% block content %}
+<main class="inner-page narrow auth-page auth-simple-page">
+  <div class="eyebrow">Account recovery</div>
+  <h1>Recover your username.</h1>
+  <p class="page-lead">Enter the email address connected to your account and we will send your username securely.</p>
+  <form method="post" class="auth-form">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="id_email">Account email</label>
+      <input id="id_email" name="email" type="email" autocomplete="email" required autofocus>
+    </div>
+    <button class="btn btn-dark w-100" type="submit">Send username</button>
+  </form>
+  <p class="auth-back-link"><a href="{% url 'login' %}">Back to sign in</a></p>
+</main>
+{% endblock %}

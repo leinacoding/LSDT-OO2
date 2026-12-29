@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ document.title }} | LSDT Work Viewer{% endblock %}
+{% block body_class %}{% if portal_is_admin %} admin-shell{% endif %}{% endblock %}
+{% block extra_head %}{% if portal_is_admin %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"><link rel="stylesheet" href="{% static 'css/admin.css' %}?v=20261227-admin-button-system">{% endif %}{% endblock %}
+{% block content %}
+{% if portal_is_admin %}
+<main class="custom-admin-page document-admin-page">
+  {% include 'admin/_sidebar.html' with active_module='documents' %}
+  <section class="custom-admin-content">
+{% else %}
+<main class="inner-page dashboard-shell dashboard-layout dashboard-role-{{ profile.role|default:'member' }} document-dashboard">
+  {% include 'includes/dashboard_sidebar.html' %}
+  <div class="dashboard-main">
+{% endif %}
+  <div class="document-viewer">
+    <nav class="document-viewer-nav" aria-label="Document navigation">
+    {% if is_owner %}
+      <a href="{% url 'admin_module' 'documents' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to protected documents</a>
+    {% elif can_request_view %}
+      <a href="{% url 'dashboard' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to my dashboard</a>
+    {% else %}
+      <a href="{% url 'dashboard' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to dashboard</a>
+    {% endif %}
+    <span>Protected workspace / {{ document.title }}</span>
+    </nav>
+    
+    <div class="eyebrow">LSDT protected work viewer</div><h1>{{ document.title }}</h1>
+  {% if direct_download_available and document.file %}
+    <a class="btn btn-accent document-direct-download" href="{% url 'download_work_document' document.pk %}">Download assigned file</a>
+  {% endif %}
+  {% if not portal_is_admin and document.progress_status != 'completed' %}
+    <p class="read-only-notice document-download-disabled">The administrator will enable downloading when this work is marked complete.</p>
+  {% endif %}
+  {% if access_code_required %}
+  <p class="page-lead">Your access has been approved. Enter the code sent to your portal dashboard notifications to unlock this file in read-only mode.</p>
+  <section class="account-card document-access-code-card">
+    <span class="signal-type">Approved access</span>
+    <strong>Code required</strong>
+    <small>This code unlocks online preview, comments, and reactions. Free assigned files can be downloaded directly; files with a fee still require approval.</small>
+    <form method="post" action="{% url 'redeem_document_code' document.pk %}">
+      {% csrf_token %}
+      <label for="document-view-code">Administrator-issued code</label>
+      <input id="document-view-code" name="code" maxlength="40" autocomplete="one-time-code" required>
+      <button class="btn btn-accent" type="submit">Unlock read-only view</button>
+    </form>
+  </section>
+  {% elif can_request_view %}
+  <p class="page-lead">Request read-only access to review this work. An administrator must approve your request before the file or comments are available; any expiry follows the document's access policy.</p>
+  <section class="account-card">
+    <span class="signal-type">View access</span>
+    <strong>Protected work</strong>
+    {% if view_request.status == 'pending' %}
+      <small>Your request is waiting for administrator review. Submitted {{ view_request.created_at|date:'d M Y, H:i' }}.</small>
+      {% if view_request.reason %}<p>{{ view_request.reason }}</p>{% endif %}
+    {% else %}
+      {% if view_request.status == 'rejected' %}
+        <small>Your request was not approved.{% if view_request.review_note %} Administrator note: {{ view_request.review_note }}{% endif %}</small>
+      {% elif view_request.status == 'approved' %}
+        <small>Your previous view-only approval has expired or been revoked. Submit a new request if you still need access.</small>
+      {% endif %}
+      <small>Approved access is view-only and does not allow downloads or sharing.</small>
+      <form method="post" action="{% url 'request_document_view' document.pk %}">{% csrf_token %}<label for="view-request-reason">Reason for requesting access (optional)</label><textarea id="view-request-reason" name="reason" rows="3" maxlength="1000"></textarea><button class="btn btn-dark" type="submit">Submit view request</button></form>
+    {% endif %}
+  </section>
+  {% else %}
+  <p class="page-lead">Your access code enables read-only online viewing and comments. Use the assigned-file button to download a free file; paid files still require payment and administrator approval.</p>
+  <p class="read-only-notice">Protected file previews and comments are recorded for account security. Browser-delivered files cannot be made immune to screenshots or external capture.</p>
+  <section class="document-stage">
+    {% if document.watermark_enabled %}<div class="document-watermark">CONFIDENTIAL - LSDT<br>{{ request.user.username }}<br>{{ document.pk }}<br>{{ now|default:'' }}</div>{% endif %}
+    {% if document.file.name|lower|slice:'-4:' == '.pdf' %}<iframe src="{% url 'preview_work_document' document.pk %}#toolbar=0&navpanes=0" title="Protected document preview"></iframe>{% else %}<div class="document-file-note">Protected file ready for review. Your viewer session is watermarked.</div>{% endif %}
+  </section>
+  <section class="dashboard-grid two-col">
+    <div class="dashboard-panel">
+      <h3>{% if is_owner %}Message the assigned user{% else %}Comment for admin{% endif %}</h3>
+          {% if read_only %}<div class="read-only-notice">The view code permits comments and reactions but not file editing or sharing. Free assigned files have a separate direct download button; paid downloads require approval.</div>{% endif %}
+      <form method="post">{% csrf_token %}<label for="document-comment">{% if is_owner %}Reply to the assigned user{% else %}Comment for administrator{% endif %}</label><textarea id="document-comment" name="message" rows="5" maxlength="4000" required placeholder="{% if is_owner %}Write an update for the assigned user...{% else %}Please correct page 3...{% endif %}"></textarea><button class="btn btn-dark" type="submit">{% if is_owner %}Send reply{% else %}Send comment{% endif %}</button></form>
+          <div class="document-comment-list">
+            {% for comment in comments %}
+            <article class="document-comment-card">
+              <header><strong>{{ comment.user.username }}</strong><time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:'Y-m-d H:i' }}</time></header>
+              <p>{{ comment.message }}</p>
+              <div class="document-comment-reactions">
+                {% with user_reaction=comment.current_user_reactions|first %}
+                <form method="post" action="{% url 'react_to_document_comment' document.pk comment.pk %}">
+                  {% csrf_token %}
+                  <button class="document-reaction-button{% if user_reaction.reaction == 'like' %} is-selected{% endif %}" type="submit" name="reaction" value="like" aria-pressed="{% if user_reaction.reaction == 'like' %}true{% else %}false{% endif %}">Like <span>{{ comment.likes_count }}</span></button>
+                  <button class="document-reaction-button{% if user_reaction.reaction == 'dislike' %} is-selected{% endif %}" type="submit" name="reaction" value="dislike" aria-pressed="{% if user_reaction.reaction == 'dislike' %}true{% else %}false{% endif %}">Dislike <span>{{ comment.dislikes_count }}</span></button>
+                </form>
+                {% endwith %}
+              </div>
+            </article>
+            {% empty %}<p class="document-comment-empty">No comments yet. Add the first note for the administrator.</p>{% endfor %}
+          </div>
+    </div>
+    <aside class="account-card">
+      <span class="signal-type">Access</span>
+      <strong>{% if read_only %}View-only access{% else %}Assigned work{% endif %}</strong>
+      {% if is_owner %}
+        <small>Administrator access</small>
+        <a class="btn btn-accent" href="{% url 'download_work_document' document.pk %}">Download uploaded file</a>
+      {% elif document.progress_status != 'completed' %}
+        <small>Download is disabled until the administrator marks this work complete.</small>
+      {% elif direct_download_available and document.file %}
+        <small>Your assigned file is ready to download.</small>
+        <a class="btn btn-accent" href="{% url 'download_work_document' document.pk %}">Download assigned file</a>
+      {% elif read_only %}
+        <small>Your view-only code unlocks online review. Paid downloads still require a separate request and administrator approval.</small>
+        {% if download_request.status == 'payment_required' or download_request.status == 'pending' %}
+          <p class="read-only-notice">Download request status: {{ download_request.get_status_display }}. The administrator will review it{% if document.download_price %} after payment of KES {{ document.download_price }} is confirmed{% endif %}.</p>
+        {% else %}
+          <form method="post" action="{% url 'request_document_download' document.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-accent" type="submit">{% if document.download_price %}Request download · KES {{ document.download_price }}{% else %}Request download approval{% endif %}</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <small>Download access has been approved. Your code is not shown again here.</small>
+        <a class="btn btn-accent" href="{% url 'download_work_document' document.pk %}">Download approved file</a>
+      {% endif %}
+    </aside>
+  </section>
+    {% endif %}
+  </div>
+{% if portal_is_admin %}
+  </section>
+{% else %}
+  </div>
+{% endif %}
+</main>
+{% endblock %}

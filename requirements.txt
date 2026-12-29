@@ -1,0 +1,7 @@
+Django>=5.2.20,<5.3
+Pillow>=13.0,<14.0
+phonenumbers>=9.0,<10
+gunicorn
+whitenoise
+dj-database-url
+psycopg[binary]

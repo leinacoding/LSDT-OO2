@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ service.title }} | LSDT{% endblock %}
+{% block body_class %}{% if portal_is_admin %} admin-shell{% endif %}{% endblock %}
+{% block extra_head %}{% if portal_is_admin %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"><link rel="stylesheet" href="{% static 'css/admin.css' %}?v=20261227-admin-button-system">{% endif %}{% endblock %}
+{% block content %}
+{% if portal_is_admin %}
+<main class="custom-admin-page service-admin-page">
+  {% include 'admin/_sidebar.html' with active_module='services' %}
+  <section class="custom-admin-content">
+{% elif profile %}
+<main class="inner-page dashboard-shell dashboard-layout dashboard-role-{{ profile.role|default:'member' }} service-detail-dashboard">
+  {% include 'includes/dashboard_sidebar.html' %}
+  <div class="dashboard-main" id="overview">
+{% else %}
+<div class="detail-shell inner-page{% if not portal_right_sidebar_section or portal_right_sidebar_section.content %} has-right-sidebar{% endif %}">
+  <main>
+{% endif %}
+    <div class="eyebrow">{{ service.category.icon }} {{ service.category.name }}</div>
+    <h1>{{ service.title }}</h1>
+    <p class="page-lead">{{ service.subtitle }}</p>
+    <div class="service-detail-visual"><img src="{{ service.display_image_url }}" alt="{{ service.title }}" loading="lazy"></div>
+    
+    <div class="brief-layout">
+      <section>
+        <h3>Service brief</h3>
+        <p>{{ service.description|default:'We will understand your needs, define the right scope and deliver a maintainable solution with clear handover.' }}</p>
+        <a class="btn btn-dark" href="mailto:hello@lsdt.studio?subject={{ service.title|urlencode }}">Request this service ↗</a>
+      </section>
+      <aside>
+        <span class="signal-type">Included</span>
+        <ul><li>Discovery and requirements</li><li>Practical implementation plan</li><li>Clear delivery and handover</li></ul>
+      </aside>
+    </div>
+{% if portal_is_admin %}
+  </section>
+</main>
+{% elif profile %}
+  </div>
+</main>
+{% else %}
+  </main>
+  {% if not portal_right_sidebar_section or portal_right_sidebar_section.content %}
+  {% include 'includes/right_sidebar.html' %}
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

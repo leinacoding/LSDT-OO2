@@ -1,0 +1,136 @@
+.campaign-intro h1 {
+  margin: 0.35rem 0 0.6rem;
+}
+
+.campaign-intro p,
+.campaign-panel > p {
+  max-width: 72ch;
+}
+
+.campaign-form {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 52rem;
+}
+
+.campaign-form input:not([type="checkbox"]),
+.campaign-form select,
+.campaign-form textarea,
+.campaign-tracking-url {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #172033;
+}
+
+.campaign-form fieldset {
+  min-width: 0;
+  margin: 0.3rem 0;
+  padding: 0.8rem;
+  border: 1px solid #dbe3ed;
+  border-radius: 0.75rem;
+}
+
+.campaign-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+}
+
+.campaign-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.campaign-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #dbe3ed;
+  border-radius: 0.9rem;
+  background: #fff;
+}
+
+.campaign-card > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.campaign-card h3,
+.campaign-proof-history h4 {
+  margin: 0 0 0.35rem;
+}
+
+.campaign-status {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background: #eef2f7;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.campaign-status-active,
+.campaign-status-verified {
+  background: #e5f5ec;
+  color: #17633a;
+}
+
+.campaign-status-rejected {
+  background: #fce8e8;
+  color: #8a1f1f;
+}
+
+.campaign-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.9rem 0;
+}
+
+.campaign-metrics span {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem;
+  border-radius: 0.7rem;
+  background: #f3f6fa;
+}
+
+.campaign-metrics small,
+.campaign-note,
+.campaign-proof-history small {
+  color: #526174;
+}
+
+.campaign-proof-form {
+  margin: 1rem 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.campaign-proof-history {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.campaign-commission {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+@media (max-width: 600px) {
+  .campaign-card > header {
+    flex-direction: column;
+  }
+
+  .campaign-metrics {
+    grid-template-columns: 1fr;
+  }
+}

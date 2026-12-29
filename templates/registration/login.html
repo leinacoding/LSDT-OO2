@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Sign in | LSDT{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=20261224-login-midnight-v2"><link rel="stylesheet" href="{% static 'css/login-page.css' %}?v=20261227-portrait-login-v1">{% endblock %}
+{% block content %}
+<main class="auth-shell">
+  <section class="auth-card" aria-labelledby="auth-title">
+    <div class="auth-story">
+      <a class="auth-brand" href="{% url 'home' %}" aria-label="LSDT home">
+        <span class="auth-brand-mark" aria-hidden="true">L</span>
+        <span><strong>LSDT</strong><small>Digital Studio</small></span>
+      </a>
+      <div class="auth-story-copy">
+        <span class="auth-kicker"><span aria-hidden="true"></span> Secure sign in</span>
+        <p class="auth-edition">Your workspace awaits.</p>
+        <div class="auth-story-rule" aria-hidden="true"></div>
+        <p class="auth-story-note">A good place to pick up where you left off.</p>
+      </div>
+      <span class="auth-story-index" aria-hidden="true">L / 01</span>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-panel-heading">
+        <span class="auth-overline">Account access</span>
+        <h1 id="auth-title">Welcome back</h1>
+        <p>Sign in with your email, username or phone number.</p>
+      </div>
+      <form method="post" class="auth-form" data-no-loading="true">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% if form.non_field_errors %}<div class="auth-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="auth-field">
+          <label for="id_username">Email, username or phone number</label>
+          <input type="text" id="id_username" name="username" value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Phone in international format, e.g. +254..." required autofocus aria-describedby="username-error">
+          {% for error in form.username.errors %}<small class="field-error" id="username-error">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="auth-field">
+          <div class="auth-label-row"><label for="id_password">Password</label><a href="{% url 'password_reset' %}">Forgot password?</a></div>
+          <div class="auth-password-wrap">
+            <input type="password" id="id_password" name="password" autocomplete="current-password" required aria-describedby="password-error caps-lock-message">
+            <button class="auth-password-toggle" type="button" data-password-toggle="id_password" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+          </div>
+          {% for error in form.password.errors %}<small class="field-error" id="password-error">{{ error }}</small>{% endfor %}
+          <small class="auth-caps-message" id="caps-lock-message" aria-live="polite" hidden>Caps Lock is on.</small>
+        </div>
+        <button class="auth-submit" type="submit"><span data-submit-label data-pending-label="Signing in...">Sign in</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
+      </form>
+      <div class="auth-alternatives">
+        <a href="{% url 'verification_sign_in' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i> Sign in with a code</a>
+        <p>New to LSDT? <a href="{% url 'register' %}">Create an account</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/auth.js' %}?v=20261224-login-progress" defer></script>{% endblock %}

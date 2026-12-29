@@ -1,0 +1,422 @@
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) {
+  min-height: calc(100vh - 150px);
+  padding: clamp(24px, 5vw, 64px);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(59, 113, 202, .09), transparent 28%),
+    #fff;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-card {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  align-items: center;
+  width: min(1200px, 100%);
+  min-height: 640px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 20px 70px rgba(35, 57, 91, .1);
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story {
+  isolation: isolate;
+  min-height: 640px;
+  padding: clamp(30px, 4vw, 52px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 74% 40%, rgba(255, 255, 255, .92), transparent 38%),
+    linear-gradient(145deg, #f1f6ff, #e2ecfb);
+  color: #23344b;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story::before {
+  position: absolute;
+  z-index: -1;
+  top: 10%;
+  right: 0;
+  width: 100%;
+  height: 58%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 420'%3E%3Ccircle cx='326' cy='118' r='86' fill='%23fff' opacity='.8'/%3E%3Ccircle cx='326' cy='118' r='58' fill='none' stroke='%233b71ca' stroke-width='3' opacity='.35'/%3E%3Ccircle cx='326' cy='118' r='37' fill='none' stroke='%233b71ca' stroke-width='2' opacity='.55'/%3E%3Ccircle cx='326' cy='118' r='8' fill='%23ff795d'/%3E%3Cpath d='M172 187c-30 0-54 23-58 55l-13 91 28 20 2 62h49l16-78 20 78h48l-17-108c-4-25-13-43-31-59l-15-13-72 7-1-55z' fill='%233b71ca'/%3E%3Ccircle cx='172' cy='145' r='36' fill='%23e4aa83'/%3E%3Cpath d='M137 147c0-31 16-52 41-52 24 0 41 18 43 47-18-6-30-20-35-36-10 20-26 34-49 41z' fill='%232d4260'/%3E%3Cpath d='M211 204c23 2 42 13 59 28l39-79 22 10-37 100c-6 15-23 20-36 11l-66-48z' fill='%233b71ca'/%3E%3Cpath d='M303 143l18-7 12 22-18 10z' fill='%23e4aa83'/%3E%3Cpath d='M128 415l-6-79 42 0-7 79m74 0l-8-78 40-1 16 79' fill='%232d4260'/%3E%3C/svg%3E") center / contain no-repeat;
+  content: "";
+  opacity: .94;
+  transform-origin: 76% 32%;
+  animation: login-illustration-float 6s ease-in-out infinite;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story::after {
+  position: absolute;
+  z-index: -1;
+  top: 27%;
+  right: 16%;
+  width: 76px;
+  height: 76px;
+  border: 1px solid rgba(59, 113, 202, .28);
+  border-radius: 50%;
+  content: "";
+  transform: translate(50%, -50%) scale(.8);
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story > * {
+  position: relative;
+  z-index: 1;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-brand {
+  color: #263b58;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-brand-mark {
+  border-radius: 10px;
+  background: #3b71ca;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(59, 113, 202, .2);
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-brand small {
+  color: #73839a;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-kicker {
+  color: #3b71ca;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-kicker span {
+  background: #ff795d;
+  box-shadow: 0 0 0 5px rgba(255, 121, 93, .12);
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story-copy {
+  max-width: 370px;
+  margin: 0 0 28px;
+  padding: 0;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-edition {
+  max-width: 360px;
+  color: #23344b;
+  font-size: clamp(38px, 4.7vw, 58px);
+  letter-spacing: -.065em;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story-rule {
+  width: 56px;
+  height: 4px;
+  border-radius: 99px;
+  background: #3b71ca;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story-note {
+  min-height: 44px;
+  max-width: 270px;
+  color: #687b95;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story-index {
+  color: #8292a8;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story-copy::after {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin-top: 20px;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    #3b71ca 0 var(--login-progress, 0%),
+    rgba(59, 113, 202, .14) var(--login-progress, 0%) 100%
+  );
+  content: "";
+  transition: background .3s ease;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story.is-engaged::before {
+  animation: login-illustration-touch 1.8s ease-in-out infinite;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story.is-engaged::after {
+  animation: login-touch-ripple 1.8s ease-out infinite;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story.is-loading .auth-story-copy::after {
+  background-size: 200% 100%;
+  animation: login-progress-scan 1.1s linear infinite;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-panel {
+  width: 100%;
+  max-width: 560px;
+  margin: auto;
+  padding: clamp(32px, 5vw, 68px);
+  color: #263b58;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-overline {
+  color: #3b71ca;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-panel-heading h1 {
+  color: #25364d;
+  font-size: clamp(32px, 3.2vw, 42px);
+  letter-spacing: -.055em;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-panel-heading > p {
+  color: #718198;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-field label {
+  color: #354760;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-label-row a,
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-alternatives a {
+  color: #3569bd;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-field input {
+  min-height: 52px;
+  border: 1px solid #d5deeb;
+  border-radius: 7px;
+  background: #fff;
+  color: #263b58;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-field input:focus {
+  border-color: #3b71ca;
+  box-shadow: 0 0 0 3px rgba(59, 113, 202, .14);
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-password-toggle {
+  border-radius: 6px;
+  color: #687b95;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-password-toggle:hover {
+  background: #eef4fc;
+  color: #263b58;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-submit {
+  min-height: 52px;
+  border: 1px solid #3b71ca;
+  border-radius: 7px;
+  background: #3b71ca;
+  color: #fff;
+  font-size: 13px;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-submit:hover:not(:disabled) {
+  border-color: #2f62b0;
+  background: #2f62b0;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-alternatives p {
+  border-color: #e4eaf3;
+  color: #718198;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-alternatives p a {
+  color: #263b58;
+}
+
+@keyframes login-illustration-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes login-illustration-touch {
+  0%, 100% { transform: translateY(0); }
+  45%, 70% { transform: translate(4px, -5px); }
+}
+
+@keyframes login-touch-ripple {
+  0% { box-shadow: 0 0 0 0 rgba(59, 113, 202, .24); }
+  75%, 100% { box-shadow: 0 0 0 22px rgba(59, 113, 202, 0); }
+}
+
+@keyframes login-progress-scan {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media(max-width:850px) {
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-panel {
+    padding: 38px 30px;
+  }
+}
+
+@media(max-width:720px) {
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) {
+    min-height: 0;
+    padding: 26px 16px 40px;
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-card {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    border-radius: 12px;
+    box-shadow: 0 12px 38px rgba(35, 57, 91, .1);
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story {
+    min-height: 410px;
+    padding: 24px;
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story::before {
+    top: 8%;
+    right: 0;
+    width: 100%;
+    height: 59%;
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story::after {
+    top: 24%;
+    right: 17%;
+    width: 58px;
+    height: 58px;
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story-copy {
+    max-width: 72%;
+    margin-bottom: 16px;
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-edition {
+    font-size: clamp(32px, 8vw, 42px);
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-panel {
+    max-width: none;
+    padding: 34px 26px;
+  }
+}
+
+@media(max-width:380px) {
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story {
+    min-height: 370px;
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story-copy {
+    max-width: 78%;
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-panel {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story::before,
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story::after,
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story.is-loading .auth-story-copy::after {
+    animation: none;
+  }
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) {
+  min-height: calc(100vh - 140px);
+  min-height: calc(100svh - 140px);
+  padding: clamp(24px, 5vw, 52px) 20px;
+  background:
+    radial-gradient(ellipse at 50% 8%, rgba(59, 113, 202, .1), transparent 36%),
+    #f4f7fb;
+  font-family: 'Inter', sans-serif;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-card {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: stretch;
+  width: min(520px, 100%);
+  min-height: 0;
+  border: 1px solid rgba(35, 57, 91, .08);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 72px rgba(35, 57, 91, .14);
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story {
+  display: flex;
+  align-items: center;
+  min-height: 224px;
+  padding: 22px 28px;
+  border-radius: 24px 24px 0 0;
+  text-align: center;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story-copy {
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 8px 0;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-kicker {
+  justify-content: center;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-edition {
+  max-width: 390px;
+  font-size: clamp(31px, 7vw, 42px);
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story-rule {
+  margin-inline: auto;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story-note {
+  max-width: 340px;
+  margin-inline: auto;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story-index {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+}
+
+.app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-panel {
+  width: 100%;
+  max-width: 480px;
+  padding: clamp(24px, 6vw, 40px);
+  background: #fff;
+  color: #263b58;
+}
+
+@media(max-width:720px) {
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) {
+    min-height: 0;
+    padding: 24px 14px 36px;
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story {
+    min-height: 210px;
+    padding: 20px 22px;
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story-copy {
+    max-width: 78%;
+    padding: 8px 0;
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-panel {
+    max-width: none;
+  }
+}
+
+@media(max-width:380px) {
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-story {
+    min-height: 196px;
+  }
+
+  .app-shell:not(.admin-shell) .auth-shell:not(.auth-register-shell) .auth-panel {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}

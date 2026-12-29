@@ -1,0 +1,345 @@
+/*
+ * Homepage-only visual enhancement layer.
+ * Button styles are intentionally not overridden.
+ */
+body.app-shell.home-page:not(.admin-shell) {
+  --home-accent: #2f7de1;
+  --home-accent-strong: #174f9b;
+  --home-canvas: #edf3f8;
+  --home-ink: #10243d;
+  --home-muted: #53677e;
+  --home-line: #cbd8e6;
+  background:
+    radial-gradient(circle at 8% 16%, rgba(69, 134, 201, .09), transparent 24rem),
+    radial-gradient(circle at 92% 34%, rgba(42, 99, 164, .07), transparent 30rem),
+    linear-gradient(180deg, #f7fafc 0, var(--home-canvas) 100%);
+  background-attachment: fixed;
+}
+
+.home-page .portal-grid {
+  position: relative;
+  align-items: start;
+  gap: clamp(12px, 1.25vw, 20px);
+  max-width: 1720px;
+  margin-inline: auto;
+  padding-bottom: 28px;
+}
+
+.home-page .portal-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(27, 95, 174, .025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27, 95, 174, .025) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .55), transparent 88%);
+}
+
+.home-page .portal-grid > .left-panel,
+.home-page .portal-grid > .center-panel,
+.home-page .portal-grid > .right-panel {
+  border-color: rgba(154, 177, 203, .72) !important;
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, .94) !important;
+  box-shadow:
+    0 14px 34px rgba(27, 58, 91, .08),
+    0 2px 7px rgba(27, 58, 91, .035) !important;
+  backdrop-filter: blur(10px);
+}
+
+.home-page .portal-grid > .left-panel,
+.home-page .portal-grid > .right-panel {
+  background: rgba(247, 250, 253, .96) !important;
+}
+
+.home-page .left-panel,
+.home-page .right-panel {
+  border-radius: 16px;
+}
+
+.home-page .catalog-sidebar {
+  padding: 14px;
+}
+
+.home-page .catalog-sidebar .catalog-search {
+  margin: -14px -14px 12px;
+  padding: 14px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(135deg, #fafdff, #eef4fa);
+}
+
+.home-page .catalog-sidebar .catalog-search label,
+.home-page .widget-title,
+.home-page .lsdt-section-heading h3,
+.home-page .category-showcase h3,
+.home-page .studio-panel h3 {
+  color: var(--home-ink);
+  text-shadow: 0 1px 0 #fff;
+}
+
+.home-page .catalog-sidebar .catalog-search input {
+  border: 1px solid #bdcde0;
+  background: #fff;
+  color: var(--home-ink);
+  box-shadow: inset 0 1px 2px rgba(20, 48, 78, .04);
+}
+
+.home-page .catalog-sidebar .catalog-search input::placeholder {
+  color: #788ba1;
+}
+
+.home-page .catalog-search-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.home-page .catalog-search-controls input {
+  min-width: 0;
+  flex: 1;
+}
+
+.home-page .catalog-search-submit {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #1769d9;
+  border-radius: 8px;
+  background: #1769d9;
+  color: #fff;
+  font: 700 11px 'Inter', sans-serif;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+
+.home-page .catalog-search-submit:hover {
+  transform: translateY(-1px);
+  background: #105bbd;
+}
+
+.home-page .catalog-search-submit:focus-visible,
+.home-page .catalog-search-clear:focus-visible {
+  outline: 3px solid rgba(23, 105, 217, .35);
+  outline-offset: 3px;
+}
+
+.home-page .catalog-search-clear {
+  display: inline-flex;
+  margin-top: 8px;
+  color: #24598f;
+  font: 700 10px 'Inter', sans-serif;
+  text-underline-offset: 3px;
+}
+
+.home-page .catalog-sidebar .job-title-link {
+  min-height: 46px;
+  margin: 6px 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #294158;
+  transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease;
+}
+
+.home-page .catalog-sidebar .job-title-link:hover,
+.home-page .catalog-sidebar .job-title-link.is-selected {
+  border-color: #a9c5e3;
+  background: linear-gradient(135deg, #edf5fd, #dfedfb);
+  color: #164f92;
+  transform: translateX(3px);
+}
+
+.home-page .catalogue-center {
+  position: relative;
+  overflow: visible;
+  padding: clamp(14px, 1.4vw, 22px);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .98), rgba(248, 251, 254, .98)) !important;
+}
+
+.home-page .studio-overview {
+  border: 0;
+  background: transparent;
+}
+
+.home-page .studio-grid {
+  gap: 14px;
+}
+
+.home-page .studio-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #cbd9e8;
+  border-top: 3px solid var(--home-accent);
+  border-radius: 14px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, .98), rgba(243, 248, 252, .98));
+  box-shadow: 0 9px 24px rgba(27, 58, 91, .06);
+  color: var(--home-ink);
+}
+
+.home-page .studio-panel::after {
+  content: "";
+  position: absolute;
+  right: -38px;
+  bottom: -38px;
+  width: 92px;
+  height: 92px;
+  border: 16px solid rgba(47, 125, 225, .055);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.home-page .studio-panel h3 {
+  margin-bottom: 10px;
+  font-size: clamp(19px, 1.25vw, 24px);
+  letter-spacing: -.025em;
+}
+
+.home-page .studio-panel p,
+.home-page .studio-panel li,
+.home-page .studio-panel-content,
+.home-page .lsdt-section-heading p,
+.home-page .lsdt-listing-copy p {
+  color: var(--home-muted);
+}
+
+.home-page .studio-panel li {
+  line-height: 1.55;
+}
+
+.home-page .lsdt-business-section,
+.home-page .category-showcase,
+.home-page .service-list-panel {
+  border: 1px solid #cad8e7;
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, #fbfdff, #f1f6fb);
+  box-shadow: 0 12px 28px rgba(27, 58, 91, .06);
+}
+
+.home-page .lsdt-listing-card,
+.home-page .service-card,
+.home-page .right-widget {
+  border: 1px solid #cad8e7;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(27, 58, 91, .055);
+  color: var(--home-ink);
+}
+
+.home-page .lsdt-listing-card img {
+  border-bottom: 1px solid #dbe5ef;
+  background: #edf3f8;
+  object-position: center;
+}
+
+.home-page .lsdt-listing-copy h4,
+.home-page .lsdt-section-heading h3,
+.home-page .category-showcase h3,
+.home-page .service-card strong,
+.home-page .right-widget strong,
+.home-page .right-widget p,
+.home-page .right-widget small {
+  color: var(--home-ink);
+}
+
+.home-page .lsdt-section-heading .signal-type,
+.home-page .studio-panel .signal-type,
+.home-page .lsdt-listing-copy .lsdt-condition {
+  color: #24598f;
+}
+
+.home-page .media-frame,
+.home-page .advancement-image {
+  border: 1px solid #cbd8e6;
+  border-radius: 9px;
+  background: #e8eff6;
+}
+
+.home-page .right-widget {
+  margin-bottom: 12px;
+  padding: 12px;
+}
+
+.home-page .right-widget p,
+.home-page .right-widget small,
+.home-page .right-widget .widget-link {
+  color: var(--home-muted);
+}
+
+.home-page .service-choice-item {
+  border: 1px solid #cbd9e8;
+  background: #fff;
+  color: var(--home-ink);
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.home-page .service-choice-item:hover {
+  border-color: #91b5dc;
+  background: #eff6fc;
+  transform: translateY(-2px);
+}
+
+.home-page .home-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .55s ease, transform .55s ease;
+}
+
+.home-page.home-enhanced-ready .home-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (min-width: 901px) {
+  .home-page .portal-grid > .left-panel,
+  .home-page .portal-grid > .right-panel {
+    position: sticky;
+  }
+
+  .home-page .portal-grid > .left-panel {
+    top: 12px;
+  }
+
+  .home-page .portal-grid > .right-panel {
+    top: 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  body.app-shell.home-page:not(.admin-shell) {
+    background-attachment: scroll;
+  }
+
+  .home-page .portal-grid {
+    gap: 12px;
+  }
+
+  .home-page .portal-grid > .left-panel,
+  .home-page .portal-grid > .center-panel,
+  .home-page .portal-grid > .right-panel {
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .catalog-sidebar .job-title-link,
+  .home-page .catalog-search-submit,
+  .home-page .service-choice-item,
+  .home-page .home-reveal {
+    transition: none;
+  }
+
+  .home-page .home-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

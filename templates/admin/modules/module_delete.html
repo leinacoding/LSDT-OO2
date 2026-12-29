@@ -1,0 +1,30 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/admin-form.css' %}?v=20261226-independent-admin-rails">{% endblock %}
+{% block title %}Delete {{ title }} | LSDT Admin{% endblock %}
+{% block content %}
+<main class="custom-admin-page">
+    {% include 'admin/_sidebar.html' with active_module=module_name %}
+    <button class="admin-sidebar-backdrop" type="button" data-admin-nav-close aria-label="Close navigation" hidden></button>
+    <section class="custom-admin-content">
+        <header class="custom-admin-header">
+            <div>
+                <button class="admin-mobile-toggle" type="button" data-admin-nav-toggle aria-expanded="false" aria-controls="admin-sidebar-nav"><i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span></button>
+                <span class="super-admin-kicker">Destructive action</span>
+                <h1>Delete record?</h1>
+                <p>This action cannot be undone. Confirm only when the record is no longer needed.</p>
+            </div>
+            <span class="custom-admin-badge">{{ title }}</span>
+        </header>
+        <div class="admin-delete-box">
+            <strong>{{ record }}</strong>
+            <form method="post">
+                {% csrf_token %}
+                <button class="btn btn-129 admin-action-danger" type="submit"><span>Delete permanently</span></button>
+                <a class="btn btn-129" href="{% url 'admin_module' module_name %}"><span>Cancel</span></a>
+            </form>
+        </div>
+    </section>
+    {% include 'admin/_right_sidebar.html' %}
+</main>
+{% endblock %}

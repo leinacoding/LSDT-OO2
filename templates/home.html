@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}LEINA SOFTWARE DEVELOPMENT TECHNOLOGY | Home{% endblock %}
+{% block body_class %} home-page{% endblock %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/design-helper.css' %}?v=20261228-banner-content-fit">
+<link rel="stylesheet" href="{% static 'css/home-page.css' %}?v=20261228-sold-device-badge">
+<link rel="stylesheet" href="{% static 'css/home-enhancements.css' %}?v=20261228-search-improvements">
+{% endblock %}
+{% block content %}
+{% if banner_section.content %}{{ banner_section.content|safe }}{% else %}{% include 'includes/banner.html' %}{% endif %}
+{% if navbar_section and navbar_section.content %}<div class="custom-nav-section">{{ navbar_section.content|safe }}</div>{% else %}{% include 'includes/navbar.html' %}{% endif %}
+<div class="portal-grid container-fluid px-4">
+{% if left_sidebar_section %}
+{{ left_sidebar_section.content|safe }}
+{% else %}
+<aside class="left-panel catalog-sidebar" aria-label="Job areas">
+  <form id="catalog-search-form" class="catalog-search" method="get" autocomplete="off">
+    <a class="work-sidebar-link" href="{% url 'work_board' %}">Find available work</a>
+    <label for="catalog-query">Find a job area</label>
+    <div class="catalog-search-controls">
+      <input id="catalog-query" type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Search job areas">
+      <button class="catalog-search-submit" type="submit"><i class="bi bi-search" aria-hidden="true"></i><span>Search</span></button>
+    </div>
+    {% if query %}<a class="catalog-search-clear" href="{% url 'home' %}">Clear search</a>{% endif %}
+  </form>
+  <nav class="catalog-list job-title-list" aria-label="Service categories">
+    {% for category in categories %}
+    <a class="job-title-link category-nav-card button-option {% if selected_category.pk == category.pk %}is-selected{% endif %}" href="?category={{ category.pk }}{% if query %}&q={{ query|urlencode }}{% endif %}">
+        <strong>{{ category.name }}</strong>
+        <span class="btn-51" aria-hidden="true"><span></span></span>
+    </a>
+    {% empty %}<p class="empty-state">{% if query %}No job areas match &quot;{{ query }}&quot;.{% else %}No job areas are available yet.{% endif %}</p>{% endfor %}
+  </nav>
+</aside>
+{% endif %}
+<main class="center-panel catalogue-center">
+<section class="studio-overview home-default-hero{% if selected_category or selected_service or left_sidebar_section %} nav-context-only{% endif %}" id="home-default-hero">
+  <div class="container-fluid px-4">
+    {% if not selected_category and not selected_service and not left_sidebar_section and not navbar_section %}
+    {% endif %}
+    <div class="studio-grid">
+      {% for center_section in navigation_sections %}
+      <article class="studio-panel" id="{{ center_section.section_id }}">
+        <h3>{{ center_section.link.label }}</h3>
+        <div class="studio-panel-content">
+          {% if center_section.description %}<p>{{ center_section.description|linebreaksbr }}</p>{% endif %}
+          {% if center_section.bullet_points %}<ul>{% for point in center_section.bullet_points %}<li>{{ point }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        {% if center_section.section_id == 'jobs' %}<a class="btn btn-dark" href="{% url 'work_board' %}">Browse available work</a>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<section class="lsdt-business-areas" id="lsdt-business-areas" aria-label="LSDT storefront and support services">
+  <article class="lsdt-business-section" id="laptop-sales">
+    <button class="lsdt-view-back" type="button" data-lsdt-back aria-label="Return to the center content">× Close</button>
+    <div class="lsdt-section-heading">
+      <span class="signal-type">Laptops & devices</span>
+      <h3>Available from LSDT</h3>
+      <p>Choose a listed device, then contact LSDT for availability and purchase.</p>
+    </div>
+    <div class="lsdt-card-grid">
+      {% for device in device_listings %}
+      <article class="lsdt-listing-card{% if device.image_display_style == '3d' %} lsdt-listing-card-3d{% endif %}">
+        <div class="lsdt-listing-image">
+          <img src="{{ device.display_image_url }}" alt="{{ device.title }}" loading="lazy" decoding="async">
+          {% if device.is_sold %}<span class="lsdt-sold-badge" role="status">Already sold</span>{% endif %}
+        </div>
+        <div class="lsdt-listing-copy">
+          <span class="lsdt-condition">{{ device.get_machine_type_display }} · {{ device.get_condition_display }}</span>
+          <h4>{{ device.title }}</h4>
+          {% if device.brand or device.model %}<p><strong>{{ device.brand }} {{ device.model }}</strong></p>{% endif %}
+          {% if device.description %}<p class="lsdt-card-description">{{ device.description }}</p>{% endif %}
+          {% if device.processor or device.ram or device.storage %}
+          <dl class="lsdt-specification-list">
+            {% if device.processor %}<div><dt>Processor</dt><dd>{{ device.processor }}</dd></div>{% endif %}
+            {% if device.ram %}<div><dt>RAM</dt><dd>{{ device.ram }}</dd></div>{% endif %}
+            {% if device.storage %}<div><dt>Storage</dt><dd>{{ device.storage }}</dd></div>{% endif %}
+          </dl>
+          {% endif %}
+          {% if device.specifications %}<p>{{ device.specifications|linebreaksbr }}</p>{% endif %}
+          {% if device.location %}<p><strong>Location:</strong> {{ device.location }}</p>{% endif %}
+          <div class="lsdt-listing-meta"><strong>KSh {{ device.price|floatformat:2 }}</strong><small>{% if device.is_sold %}Sold{% elif device.is_available and device.stock_quantity > 0 %}Available · {{ device.stock_quantity }} in stock{% else %}Unavailable{% endif %}</small></div>
+          {% if device.is_available and device.stock_quantity > 0 and not device.is_sold %}{% if device.action_url %}<a class="btn btn-dark" href="{{ device.action_url }}" target="_blank" rel="noopener">Ask to buy</a>{% else %}<a class="btn btn-dark" href="mailto:lsdtcomapny@gmail.com?subject={{ 'Device inquiry: '|urlencode }}{{ device.title|urlencode }}">Ask to buy</a>{% endif %}{% elif not device.is_sold %}<button class="btn btn-dark" type="button" disabled>Currently unavailable</button>{% endif %}
+        </div>
+      </article>
+      {% empty %}
+      <div class="lsdt-empty">No devices are published yet. LSDT can add each laptop with an image, details, price, and stock.</div>
+      {% endfor %}
+    </div>
+    {% if device_page.paginator.num_pages > 1 %}
+    <nav class="lsdt-pagination" aria-label="Laptops and devices catalogue pages">
+      {% if device_page.has_previous %}<a href="{{ device_page_urls.previous }}#laptop-sales" rel="prev">Previous</a>{% endif %}
+      <span>Page {{ device_page.number }} of {{ device_page.paginator.num_pages }} · {{ device_page.paginator.count }} devices</span>
+      {% if device_page.has_next %}<a href="{{ device_page_urls.next }}#laptop-sales" rel="next">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+  </article>
+
+  <article class="lsdt-business-section" id="repairs">
+    <button class="lsdt-view-back" type="button" data-lsdt-back aria-label="Return to the center content">× Close</button>
+    <div class="lsdt-section-heading">
+      <span class="signal-type">Repairs</span>
+      <h3>Device repair services</h3>
+      <p>Published repair categories and supported device types are listed here.</p>
+    </div>
+    <div class="lsdt-card-grid lsdt-repair-grid">
+      {% for repair in repair_services %}
+      <article class="lsdt-listing-card{% if repair.image_display_style == '3d' %} lsdt-listing-card-3d{% endif %}">
+        <img src="{{ repair.display_image_url }}" alt="{{ repair.title }}" loading="lazy" decoding="async">
+        <div class="lsdt-listing-copy">
+          <span class="lsdt-condition">{{ repair.get_repair_type_display }}</span>
+          <h4>{{ repair.title }}</h4>
+          <p><strong>Supports:</strong> {{ repair.device_types }}</p>
+          <p class="lsdt-card-description">{{ repair.description }}</p>
+          {% if repair.location %}<p><strong>Location:</strong> {{ repair.location }}</p>{% endif %}
+          <div class="lsdt-listing-meta"><strong>From KSh {{ repair.starting_price|floatformat:2 }}</strong>{% if repair.turnaround %}<small>{{ repair.turnaround }}</small>{% endif %}</div>
+          {% if repair.is_available %}{% if repair.action_url %}<a class="btn btn-dark" href="{{ repair.action_url }}" target="_blank" rel="noopener">Request repair</a>{% else %}<a class="btn btn-dark" href="mailto:lsdtcomapny@gmail.com?subject={{ 'Repair inquiry: '|urlencode }}{{ repair.title|urlencode }}">Request repair</a>{% endif %}{% else %}<button class="btn btn-dark" type="button" disabled>Currently unavailable</button>{% endif %}
+        </div>
+      </article>
+      {% empty %}
+      <div class="lsdt-empty">No repair services are published yet.</div>
+      {% endfor %}
+    </div>
+    {% if repair_page.paginator.num_pages > 1 %}
+    <nav class="lsdt-pagination" aria-label="Repair services catalogue pages">
+      {% if repair_page.has_previous %}<a href="{{ repair_page_urls.previous }}#repairs" rel="prev">Previous</a>{% endif %}
+      <span>Page {{ repair_page.number }} of {{ repair_page.paginator.num_pages }} · {{ repair_page.paginator.count }} services</span>
+      {% if repair_page.has_next %}<a href="{{ repair_page_urls.next }}#repairs" rel="next">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+  </article>
+
+  <article class="lsdt-business-section" id="products-and-support">
+    <button class="lsdt-view-back" type="button" data-lsdt-back aria-label="Return to the center content">× Close</button>
+    <div class="lsdt-section-heading">
+      <span class="signal-type">Products & support</span>
+      <h3>Digital products and assistance</h3>
+      <p>Browse LSDT product listings or request technical help.</p>
+    </div>
+    <div class="lsdt-card-grid">
+      {% for listing in digital_listings %}
+      <article class="lsdt-listing-card{% if listing.image_display_style == '3d' %} lsdt-listing-card-3d{% endif %}">
+        <img src="{{ listing.display_image_url }}" alt="{{ listing.title }}" loading="lazy" decoding="async">
+        <div class="lsdt-listing-copy">
+          <span class="lsdt-condition">{{ listing.get_category_display }} · {{ listing.get_listing_type_display }}</span>
+          <h4>{{ listing.title }}</h4>
+          <p class="lsdt-card-description">{{ listing.description }}</p>
+          {% if listing.location %}<p><strong>Location:</strong> {{ listing.location }}</p>{% endif %}
+          <div class="lsdt-listing-meta"><strong>KSh {{ listing.price|floatformat:2 }}</strong><small>{% if listing.is_available and listing.stock_quantity > 0 %}Available · {{ listing.stock_quantity }} in stock{% else %}Unavailable{% endif %}</small></div>
+          {% if listing.is_available and listing.stock_quantity > 0 %}{% if listing.action_url %}<a class="btn btn-dark" href="{{ listing.action_url }}" target="_blank" rel="noopener">Contact LSDT</a>{% else %}<a class="btn btn-dark" href="mailto:lsdtcomapny@gmail.com?subject={{ 'Product/support inquiry: '|urlencode }}{{ listing.title|urlencode }}">Contact LSDT</a>{% endif %}{% else %}<button class="btn btn-dark" type="button" disabled>Currently unavailable</button>{% endif %}
+        </div>
+      </article>
+      {% empty %}
+      <div class="lsdt-empty">No digital products or support packages are published yet.</div>
+      {% endfor %}
+    </div>
+    {% if product_page.paginator.num_pages > 1 %}
+    <nav class="lsdt-pagination" aria-label="Products and support catalogue pages">
+      {% if product_page.has_previous %}<a href="{{ product_page_urls.previous }}#products-and-support" rel="prev">Previous</a>{% endif %}
+      <span>Page {{ product_page.number }} of {{ product_page.paginator.num_pages }} · {{ product_page.paginator.count }} products and services</span>
+      {% if product_page.has_next %}<a href="{{ product_page_urls.next }}#products-and-support" rel="next">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+  </article>
+</section>
+{% if selected_service %}
+<section class="service-list-panel">
+  <div class="section-head">
+    <div>
+      <h3>{{ selected_service.category.name }}</h3>
+    </div>
+  </div>
+  <div class="service-auth-modal is-open" id="service-auth-modal" data-close-url="?category={{ selected_service.category.pk }}{% if query %}&q={{ query|urlencode }}{% endif %}">
+    <div class="service-auth-panel">
+      <button type="button" class="service-auth-modal-close" aria-label="Close message panel">×</button>
+      {# Keep the selected service compact and centered while the rest of the category remains visible behind it. #}
+      <div class="service-auth-header">
+        <span class="signal-type">{{ selected_service.category.name }}</span>
+        <h3 id="service-auth-title">{{ selected_service.title }}</h3>
+      </div>
+      {% if user.is_authenticated %}
+      <form class="service-auth-form" method="post" enctype="multipart/form-data" action="{% url 'submit_project_proposal' %}">
+        {% csrf_token %}
+        <input type="hidden" name="title" value="{{ selected_service.title }}">
+        <input type="hidden" name="summary" value="{{ selected_service.subtitle }}">
+        <input type="hidden" name="service" value="{{ selected_service.pk }}">
+        <input type="hidden" name="require_message" value="1">
+        <label class="service-choice-label" for="service-request-details">Leave a message to our office</label>
+        <textarea id="service-request-details" name="details" rows="4" maxlength="2000" placeholder="Tell us what you need..." required></textarea>
+        <label for="service-request-channel">Preferred contact channel</label>
+        <select id="service-request-channel" name="preferred_contact_channel">
+          {% for value, label in communication_channel_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
+        <small class="service-auth-note">Only saved contact methods are listed. This records your preference for admin follow-up; the site does not send SMS, WhatsApp, or email automatically.</small>
+        <label for="service-request-attachments">Reference files (optional)</label>
+        <input id="service-request-attachments" type="file" name="attachments" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.mp3,.wav,.mp4,.webm,.ogg">
+        <small class="service-auth-note">Up to five files, 50 MB each. Files remain private for administrator review.</small>
+        <small class="service-auth-note">Your request will be saved in the portal for administrator review.</small>
+        <div class="service-auth-actions">
+          <button class="btn btn-dark" type="submit">Submit request</button>
+        </div>
+      </form>
+      {% else %}
+      <form class="service-auth-form service-guest-request-form" method="post" action="{% url 'submit_project_proposal' %}" data-guest-request-form data-service-id="{{ selected_service.pk }}">
+        {% csrf_token %}
+        <input type="hidden" name="title" value="{{ selected_service.title }}">
+        <input type="hidden" name="summary" value="{{ selected_service.subtitle }}">
+        <input type="hidden" name="service" value="{{ selected_service.pk }}">
+        <input type="hidden" name="require_message" value="1">
+        <label class="service-choice-label" for="guest-service-request-details">Leave a message to our office</label>
+        <textarea id="guest-service-request-details" name="details" rows="4" maxlength="2000" placeholder="Tell us what you need..." aria-describedby="guest-service-request-empty-status" required></textarea>
+        <small class="service-auth-note" id="guest-service-request-empty-status" data-guest-request-empty-status role="alert" hidden>Please write your message before continuing.</small>
+        <div class="service-auth-actions service-auth-modal-actions">
+          <button class="btn btn-dark" type="submit">Submit request</button>
+        </div>
+        <small class="service-auth-note" data-proposal-draft-status hidden></small>
+      </form>
+      <div class="service-auth-form service-auth-gate" data-auth-required hidden>
+        <p class="service-auth-note" data-auth-gate-status>{{ portal_service_request_guest_copy|default:'Your message stays in this browser tab while you sign in or create an account. It will only be submitted to the administrator after you submit it from your account.'|linebreaksbr }}</p>
+        <div class="service-auth-actions service-auth-modal-actions">
+          <a class="btn btn-dark" href="{% url 'register' %}?next={{ request.get_full_path|urlencode }}">Create a new account</a>
+          <a class="btn btn-light" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">I already have an account — sign in</a>
+        </div>
+      </div>
+      <noscript><p class="service-auth-note">To submit a request, first <a href="{% url 'register' %}?next={{ request.get_full_path|urlencode }}">create an account</a> or <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">sign in</a>, then return to this service.</p></noscript>
+      {% endif %}
+    </div>
+  </div>
+  <div class="service-card-grid">
+    {% for service in selected_service_services %}
+    <div class="service-card button-option {% if service.pk == selected_service.pk %}is-selected{% endif %}">
+      <div class="service-card-copy">
+        <strong>{{ service.title }}</strong>
+        {% if service.subtitle %}<small>{{ service.subtitle }}</small>{% endif %}
+      </div>
+      <a class="btn btn-primary service-card-button" href="?service={{ service.pk }}{% if query %}&q={{ query|urlencode }}{% endif %}">Select</a>
+    </div>
+    {% empty %}
+    <div class="empty-state">{% if query %}No services match your search in this category.{% else %}No services are listed in this category yet.{% endif %}</div>
+    {% endfor %}
+  </div>
+</section>
+{% elif selected_category %}
+<section class="category-showcase category-theme-{{ selected_category.order|default:1 }}">
+  <h3 class="center-job-title">{{ selected_category.name }}</h3>
+  {% if user.is_authenticated %}
+  <ul class="service-choice-list">
+    {% for service in selected_category_services %}
+    <li>
+      <a class="service-choice-item button-option" aria-label="{{ service.title }}" href="?service={{ service.pk }}{% if query %}&q={{ query|urlencode }}{% endif %}">
+        <span>
+          <strong>{{ service.title }}</strong>
+          {% if service.subtitle %}<small>{{ service.subtitle }}</small>{% endif %}
+        </span>
+      </a>
+    </li>
+    {% empty %}
+    <li><div class="empty-state">{% if query %}No services match your search in this category.{% else %}No services are listed in this category yet.{% endif %}</div></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if not user.is_authenticated %}
+  <ul class="service-choice-list">
+    {% for service in selected_category_services %}
+    <li>
+      <a class="service-choice-item button-option" aria-label="{{ service.title }}" href="?service={{ service.pk }}{% if query %}&q={{ query|urlencode }}{% endif %}">
+        <span>
+          <strong>{{ service.title }}</strong>
+          {% if service.subtitle %}<small>{{ service.subtitle }}</small>{% endif %}
+        </span>
+      </a>
+    </li>
+    {% empty %}
+    <li><div class="empty-state">{% if query %}No services match your search in this category.{% else %}No services are listed in this category yet.{% endif %}</div></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endif %}
+</main>
+{% include 'includes/right_sidebar.html' %}
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% static 'js/home-enhancements.js' %}?v=20261226-revealed-state" defer></script>
+{% endblock %}

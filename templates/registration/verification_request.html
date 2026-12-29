@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Verification sign in | LSDT{% endblock %}
+{% block content %}
+<main class="inner-page narrow auth-page auth-simple-page">
+  <div class="eyebrow">Secure access</div>
+  <h1>Use a verification code.</h1>
+  <p class="page-lead">Enter your username or account email and we will send a six-digit code to the email on file.</p>
+  <form method="post" class="auth-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="auth-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="form-group">
+      <label for="id_identifier">Username or email</label>
+      <input id="id_identifier" name="identifier" type="text" autocomplete="username" required autofocus>
+      {% for error in form.identifier.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <button class="btn btn-dark w-100" type="submit">Send verification code</button>
+  </form>
+  <p class="auth-back-link"><a href="{% url 'login' %}">Back to password sign in</a></p>
+</main>
+{% endblock %}

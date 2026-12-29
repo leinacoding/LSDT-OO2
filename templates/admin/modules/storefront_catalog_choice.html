@@ -1,0 +1,39 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/admin-form.css' %}?v=20261227-storefront-choice">{% endblock %}
+{% block title %}{{ title }} | LSDT Admin{% endblock %}
+{% block content %}
+<main class="custom-admin-page">
+    {% include 'admin/_sidebar.html' with active_module=active_module %}
+    <button class="admin-sidebar-backdrop" type="button" data-admin-nav-close aria-label="Close navigation" hidden></button>
+    <section class="custom-admin-content">
+        <header class="custom-admin-header">
+            <div>
+                <button class="admin-mobile-toggle" type="button" data-admin-nav-toggle aria-expanded="false" aria-controls="admin-sidebar-nav"><i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span></button>
+                <span class="super-admin-kicker">Catalog & payments</span>
+                <h1>{{ title }}</h1>
+                <p>Select the section for the new public listing.</p>
+            </div>
+            <span class="custom-admin-badge">Three catalog options</span>
+        </header>
+        <form method="post" class="storefront-choice-form">
+            {% csrf_token %}
+            <fieldset>
+                <legend>What are you adding?</legend>
+                {{ form.catalog.errors }}
+                <div class="storefront-choice-grid">
+                    {% for option in form.catalog %}
+                    <label class="storefront-choice-option">
+                        {{ option.tag }}
+                        <span>{{ option.choice_label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            <p>On the next screen, add an image by upload or URL, choose its standard or 3D card display, and save. Uploaded image links are generated automatically.</p>
+            <button class="btn btn-129 admin-action-primary" type="submit"><span>Continue</span></button>
+        </form>
+    </section>
+    {% include 'admin/_right_sidebar.html' %}
+</main>
+{% endblock %}
