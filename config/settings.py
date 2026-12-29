@@ -14,6 +14,10 @@ DEBUG = os.environ.get(
     'DJANGO_DEBUG',
     'False' if IS_RENDER else 'True',
 ).lower() in {'1', 'true', 'yes'}
+if IS_RENDER and DEBUG:
+    raise ImproperlyConfigured(
+        'DJANGO_DEBUG=False is required on Render.'
+    )
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
@@ -82,7 +86,7 @@ if os.environ.get('DATABASE_URL'):
             ssl_require=not DEBUG,
         )
     }
-elif not DEBUG:
+elif IS_RENDER or not DEBUG:
     raise ImproperlyConfigured(
         'DATABASE_URL must be set when DJANGO_DEBUG is false.'
     )
