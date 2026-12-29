@@ -124,3 +124,11 @@ For deployment, set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, and `DJANGO_ALLOW
 With `DJANGO_DEBUG=True`, startup rejects non-local `DJANGO_ALLOWED_HOSTS` so a public hostname cannot accidentally run with debug pages and insecure cookie/HTTPS settings. Keep `DJANGO_DEBUG=True` only for local development. When `DJANGO_DEBUG=False`, startup rejects missing `DJANGO_ALLOWED_HOSTS`, development-only console/locmem/dummy email backends, and process-local/dummy cache backends. These checks prevent a production process from silently using development defaults; they do not configure email, cache, payment processing, malware scanning, or backups.
 
 Collect static assets during deployment with `python manage.py collectstatic --noinput`; `STATIC_ROOT` defaults to the project `staticfiles` directory and can be overridden with `DJANGO_STATIC_ROOT`. Serve that directory through the production web server or a static-file service. Keep private deliverables outside the public media URL and configure backups for the database and uploaded files.
+
+## Render deployment
+
+The repository includes a Render Blueprint in `render.yaml`. It provisions a Python web service and PostgreSQL database, uses the shared database cache, and runs migrations and static collection through `build.sh`.
+
+In the Render Dashboard, create or update the Blueprint using this repository. Before deployment, set the secret email and SMS values requested by the Blueprint. The SMTP host and credentials, Twilio account/SMS sender, and Django secret are deployment secrets and must not be committed. The public registration flow requires exactly one of `TWILIO_MESSAGING_SERVICE_SID` or `TWILIO_FROM_NUMBER`.
+
+M-Pesa and OpenAI values are optional. M-Pesa remains disabled until all required Daraja credentials and its public HTTPS callback origin are configured. OpenAI only activates when an API key is provided.
